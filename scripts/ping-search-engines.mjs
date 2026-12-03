@@ -7,7 +7,7 @@ import https from 'https';
 import fs from 'fs';
 import path from 'path';
 
-const DOMAIN = 'walpix.site';
+const DOMAIN = 'www.walpix.site';
 const apiKey = process.env.INDEXNOW_KEY || 'f68a27d14c3e41b988f0a28f7311c9ea';
 
 // Dynamic URL Extractor
