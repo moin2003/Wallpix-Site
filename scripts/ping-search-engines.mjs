@@ -8,7 +8,7 @@ import fs from 'fs';
 import path from 'path';
 
 const DOMAIN = 'www.walpix.site';
-const apiKey = process.env.INDEXNOW_KEY || 'f68a27d14c3e41b988f0a28f7311c9ea';
+const apiKey = process.env.INDEXNOW_KEY || 'c34d02843f7445619ec1216bcaf44336';
 
 // Dynamic URL Extractor
 function gatherUrls() {
