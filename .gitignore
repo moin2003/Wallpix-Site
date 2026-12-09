@@ -9,6 +9,9 @@ node_modules/
 .agent/
 AGENTS.md
 *.md
+!content/
+!content/blog/
+!content/blog/**/*.md
 
 # Local UI screenshots, mockups & design captures
 UI examples/
