@@ -65,6 +65,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return response;
   }
 
+  // Dynamic Blog routes: never edge-cache 4xx/5xx, and keep short 5s edge TTL on 200 so API publishes/deletes reflect immediately
+  if (cleanPath === '/blog' || cleanPath.startsWith('/blog/')) {
+    if (response.status >= 400) {
+      response.headers.set('Cache-Control', 'no-store');
+      return response;
+    }
+    response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=5, stale-while-revalidate=30');
+    response.headers.set('Cloudflare-CDN-Cache-Control', 'public, max-age=5, stale-while-revalidate=30');
+    response.headers.set('CDN-Cache-Control', 'public, max-age=5, stale-while-revalidate=30');
+    return response;
+  }
+
   // 3. Edge CDN Caching for all HTML pages and sitemaps
   // s-maxage=86400 instructs Cloudflare Edge to cache the rendered page for 24 hours
   // Cloudflare-CDN-Cache-Control guarantees Cloudflare edge servers serve cached HTML without executing Workers

@@ -1,9 +1,10 @@
-export const prerender = true;
+export const prerender = false;
 import type { APIRoute } from 'astro';
 import { collections } from '../data/collections';
-import { blogPosts } from '../data/blogPosts';
+import { getAllMergedBlogPosts } from '../utils/blogStore';
 
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ locals }) => {
+  const blogPosts = await getAllMergedBlogPosts(locals);
   const siteUrl = 'https://www.walpix.site';
   const currentDate = new Date().toISOString().split('T')[0];
 

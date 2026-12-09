@@ -7,5 +7,11 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash"
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "WALPIX_BLOG_KV",
+      "id": "aca001bd23964205a46e86b8eda55c3e"
+    }
+  ]
 }

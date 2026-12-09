@@ -1,10 +1,12 @@
 ---
-export const prerender = true;
+export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import AdSenseLeaderboard from '../../components/AdSenseLeaderboard.astro';
-import { blogPosts } from '../../data/blogPosts';
+import { getAllMergedBlogPosts } from '../../utils/blogStore';
+
+const blogPosts = await getAllMergedBlogPosts(Astro.locals);
 ---
 
 <Layout

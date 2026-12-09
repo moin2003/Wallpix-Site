@@ -1,32 +1,29 @@
 ---
-export const prerender = true;
+export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import WallpaperCard from '../../components/WallpaperCard.astro';
 import AdSenseLeaderboard from '../../components/AdSenseLeaderboard.astro';
 import AdSenseSlot from '../../components/AdSenseSlot.astro';
-import { blogPosts, type BlogPost } from '../../data/blogPosts';
+import { type BlogPost } from '../../data/blogPosts';
+import { getAllMergedBlogPosts } from '../../utils/blogStore';
 import { wallpapers } from '../../data/wallpapers';
 
-export function getStaticPaths() {
-  return blogPosts.map((post) => ({
-    params: { slug: post.slug },
-    props: { post },
-  }));
+const allBlogPosts = await getAllMergedBlogPosts(Astro.locals);
+const { slug } = Astro.params;
+const post = allBlogPosts.find(b => b.slug === slug);
+if (!post) {
+  return new Response('Blog post not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
-const { slug } = Astro.params;
-const post = (Astro.props as any).post || blogPosts.find(b => b.slug === slug);
-if (!post) return Astro.redirect('/blog');
-
 // Calculate Previous and Next Blog Posts
-const currentIndex = blogPosts.findIndex(b => b.slug === post.slug);
-const prevPost: BlogPost | null = currentIndex > 0 ? blogPosts[currentIndex - 1] : null;
-const nextPost: BlogPost | null = currentIndex < blogPosts.length - 1 ? blogPosts[currentIndex + 1] : null;
+const currentIndex = allBlogPosts.findIndex(b => b.slug === post.slug);
+const prevPost: BlogPost | null = currentIndex > 0 ? allBlogPosts[currentIndex - 1] : null;
+const nextPost: BlogPost | null = currentIndex < allBlogPosts.length - 1 ? allBlogPosts[currentIndex + 1] : null;
 
 // More related articles
-const otherPosts = blogPosts.filter(b => b.slug !== post.slug).slice(0, 2);
+const otherPosts = allBlogPosts.filter(b => b.slug !== post.slug).slice(0, 2);
 
 // Related wallpapers
 const relatedWallpapers = wallpapers.filter((w) =>
