@@ -130,6 +130,47 @@ async function triggerDeployHookIfConfigured(locals: any): Promise<boolean> {
   }
 }
 
+async function purgeCloudflareCache(urls: string[], locals: any): Promise<{ purgedUrls: string[]; zonePurged: boolean }> {
+  const purgedUrls: string[] = [];
+
+  // 1. Purge local PoP Cache API entries if present
+  try {
+    const defaultCache = (caches as any)?.default;
+    if (defaultCache && typeof defaultCache.delete === 'function') {
+      await Promise.allSettled(
+        urls.map(async (u) => {
+          await defaultCache.delete(new Request(u));
+          purgedUrls.push(u);
+        })
+      );
+    }
+  } catch {}
+
+  // 2. Purge global Cloudflare CDN edge cache via Zone Purge API if configured
+  let zonePurged = false;
+  try {
+    const env = getRuntimeEnv(locals);
+    const zoneId = typeof env.CLOUDFLARE_ZONE_ID === 'string' ? env.CLOUDFLARE_ZONE_ID.trim() : '';
+    const cfToken = typeof env.CLOUDFLARE_API_TOKEN === 'string' ? env.CLOUDFLARE_API_TOKEN.trim() : '';
+    if (zoneId && cfToken) {
+      const res = await fetch(`https://api.cloudflare.com/client/v4/zones/${zoneId}/purge_cache`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${cfToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ files: urls }),
+      });
+      zonePurged = res.ok;
+    }
+  } catch {}
+
+  return {
+    purgedUrls: purgedUrls.length > 0 ? purgedUrls : urls,
+    zonePurged,
+  };
+}
+
 export const POST: APIRoute = async ({ request, locals }) => {
   // 1. Strict API Key Auth (No key = 401, wrong key = 401)
   const auth = verifyAuthorization(request, locals);
@@ -314,6 +355,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
     const ghSync = await syncMarkdownToGitHubIfConfigured(slug, rawMarkdown, title, locals);
     const deployTriggered = await triggerDeployHookIfConfigured(locals);
+    await purgeCloudflareCache(
+      [
+        `https://www.walpix.site/blog/${slug}`,
+        'https://www.walpix.site/blog',
+        'https://www.walpix.site/sitemap-main.xml',
+      ],
+      locals
+    );
     const updatedQuota = await incrementDailyPublishRateLimit(MAX_DAILY_REQUESTS, locals);
 
     return jsonResponse(
@@ -366,10 +415,21 @@ export const DELETE: APIRoute = async ({ request, url, locals }) => {
     return jsonResponse({ success: false, error: `Dynamic blog post "${slug}" not found` }, 404);
   }
 
+  const purgeResult = await purgeCloudflareCache(
+    [
+      `https://www.walpix.site/blog/${slug}`,
+      'https://www.walpix.site/blog',
+      'https://www.walpix.site/sitemap-main.xml',
+    ],
+    locals
+  );
+
   return jsonResponse({
     success: true,
     message: `Blog post "${slug}" deleted`,
     slug,
+    purgedUrls: purgeResult.purgedUrls,
+    zonePurged: purgeResult.zonePurged,
   });
 };
 
