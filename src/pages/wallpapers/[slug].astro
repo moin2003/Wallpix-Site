@@ -226,6 +226,15 @@ if (displaySimilar.length < 8) {
 const widthMatch = (wallpaper.resolution || '').match(/(\d+)\s*[x×]\s*(\d+)/i);
 const schemaWidth = widthMatch ? widthMatch[1] : (wallpaper.aspectRatio === '9:16' ? '2160' : '3840');
 const schemaHeight = widthMatch ? widthMatch[2] : (wallpaper.aspectRatio === '9:16' ? '3840' : '2160');
+const nativeW = parseInt(schemaWidth, 10) || (wallpaper.aspectRatio === '9:16' ? 2160 : 3840);
+const nativeH = parseInt(schemaHeight, 10) || (wallpaper.aspectRatio === '9:16' ? 3840 : 2160);
+const isPortraitWallpaper = wallpaper.aspectRatio === '9:16' || nativeH > nativeW;
+const mobileDefaultW = isPortraitWallpaper ? nativeW : 1440;
+const mobileDefaultH = isPortraitWallpaper ? nativeH : 2560;
+const mobileDefaultTitle = isPortraitWallpaper ? 'Download Original 4K' : 'Download Phone 4K';
+const mobileDefaultSub = isPortraitWallpaper
+  ? `${nativeW} × ${nativeH} • Portrait UHD • No Watermark`
+  : '1440 × 2560 • 9:16 Portrait • No Watermark';
 
 // High-CTR Targeted Meta Description
 const metaDescription = `Download high-resolution 4K ${wallpaper.title} wallpaper (${schemaWidth}x${schemaHeight}). Free Ultra HD ${wallpaper.category || 'desktop and phone'} background with no watermark for Windows, Mac, iPhone & Android.`;
@@ -836,8 +845,9 @@ const schema = {
                   id="main-download-btn"
                   data-url={wallpaper.sourceCdn}
                   data-filename={`walpix-${wallpaper.slug}-4k.jpg`}
-                  data-width="3840"
-                  data-height="2160"
+                  data-mode="native"
+                  data-width={String(nativeW)}
+                  data-height={String(nativeH)}
                   class="primary-download flex-1 h-[50px] sm:h-[58px] px-3.5 sm:px-5 flex items-center justify-between gap-2.5 sm:gap-3 group cursor-pointer transition-all duration-300 hover:scale-[1.005] active:scale-[0.99]"
                 >
                   <div class="flex items-center gap-2 sm:gap-3 text-left">
@@ -849,7 +859,7 @@ const schema = {
                         Download Original 4K
                       </div>
                       <div id="btn-download-subtitle" class="text-[9px] sm:text-[10px] font-semibold text-[#050605]/75 tracking-tight truncate max-w-[190px] sm:max-w-none">
-                        3840 × 2160 • Native UHD • Instant Canvas
+                        {`${nativeW} × ${nativeH} • ${isPortraitWallpaper ? 'Portrait UHD' : 'Native UHD'} • Instant Canvas`}
                       </div>
                     </div>
                   </div>
@@ -1379,9 +1389,10 @@ const schema = {
           <button
             id="mobile-main-download-btn"
             data-url={wallpaper.sourceCdn}
-            data-filename={`${wallpaper.slug}-4k.jpg`}
-            data-width="3840"
-            data-height="2160"
+            data-filename={`${wallpaper.slug}-${isPortraitWallpaper ? '4k' : 'phone-4k'}.jpg`}
+            data-mode={isPortraitWallpaper ? 'native' : 'preset'}
+            data-width={String(mobileDefaultW)}
+            data-height={String(mobileDefaultH)}
             class="w-full h-[54px] rounded-full bg-[#C2FF06] text-[#050605] flex items-center justify-start gap-[14px] pl-[18px] pr-5 font-bold cursor-pointer transition-all active:scale-[0.98] shadow-[0_0_28px_rgba(194,255,6,0.45)] border border-[#d8ff3a]"
           >
             <!-- Solid Black Circle Container with 36px Size & Vibrant Neon Lime Arrow Icon -->
@@ -1392,10 +1403,10 @@ const schema = {
             </div>
             <div class="flex flex-col justify-center text-left leading-none">
               <div id="mobile-download-btn-title" class="text-[14px] font-black font-display text-black tracking-tight leading-tight">
-                Download Original 4K
+                {mobileDefaultTitle}
               </div>
               <div id="mobile-download-btn-sub" class="text-[10px] font-semibold text-black/80 tracking-tight leading-none mt-[3px]">
-                3840 × 2160 • High Quality • No Watermark
+                {mobileDefaultSub}
               </div>
             </div>
           </button>
@@ -1452,68 +1463,72 @@ const schema = {
 
         <!-- 3. Resolution Selector Cards (Compact 4 Cards Grid) -->
         <div class="grid grid-cols-4 gap-2">
-          <!-- 4K -->
+          <!-- Phone 4K / Original Portrait (Default Active on Mobile) -->
           <button
             class="mobile-res-chip is-active flex flex-col justify-between p-2.5 rounded-xl border border-[#C2FF06] bg-[#C2FF06]/10 shadow-[0_0_12px_rgba(194,255,6,0.25)] text-left cursor-pointer transition-all"
-            data-name="Original 4K"
-            data-sub="3840 × 2160 • High Quality • No Watermark"
-            data-w="3840"
-            data-h="2160"
-            data-suffix="4k"
+            data-mode={isPortraitWallpaper ? 'native' : 'preset'}
+            data-name={isPortraitWallpaper ? 'Original 4K' : 'Phone 4K'}
+            data-sub={mobileDefaultSub}
+            data-w={String(mobileDefaultW)}
+            data-h={String(mobileDefaultH)}
+            data-suffix={isPortraitWallpaper ? '4k' : 'phone-4k'}
           >
             <div class="flex items-center gap-1 text-[11px] font-bold text-[#C2FF06]">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              <span>4K</span>
+              <span>{isPortraitWallpaper ? '4K' : '9:16'}</span>
             </div>
-            <div class="text-[9px] font-mono text-[#C2FF06]/90 mt-1">3840 × 2160</div>
+            <div class="text-[9px] font-mono text-[#C2FF06]/90 mt-1">{mobileDefaultW} × {mobileDefaultH}</div>
           </button>
 
-          <!-- 8K -->
+          <!-- Full Phone Lockscreen 9:19.5 -->
           <button
             class="mobile-res-chip flex flex-col justify-between p-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-left cursor-pointer transition-all hover:border-white/20"
-            data-name="Ultra 8K"
-            data-sub="7680 × 4320 • Ultra Master • Ultra High Detail"
-            data-w="7680"
-            data-h="4320"
-            data-suffix="8k"
+            data-mode="preset"
+            data-name="Phone Tall"
+            data-sub="1170 × 2532 • 9:19.5 Full Screen • No Watermark"
+            data-w="1170"
+            data-h="2532"
+            data-suffix="mobile-tall"
           >
             <div class="flex items-center gap-1 text-[11px] font-bold text-gray-200">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              <span>8K</span>
+              <span>Tall</span>
             </div>
-            <div class="text-[9px] font-mono text-gray-400 mt-1">7680 × 4320</div>
+            <div class="text-[9px] font-mono text-gray-400 mt-1">1170 × 2532</div>
           </button>
 
-          <!-- QHD -->
+          <!-- Phone FHD 9:16 -->
           <button
             class="mobile-res-chip flex flex-col justify-between p-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-left cursor-pointer transition-all hover:border-white/20"
-            data-name="2K QHD"
-            data-sub="2560 × 1440 • High Refresh • Gaming Displays"
-            data-w="2560"
-            data-h="1440"
-            data-suffix="2k"
-          >
-            <div class="flex items-center gap-1 text-[11px] font-bold text-gray-200">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              <span>QHD</span>
-            </div>
-            <div class="text-[9px] font-mono text-gray-400 mt-1">2560 × 1440</div>
-          </button>
-
-          <!-- FHD -->
-          <button
-            class="mobile-res-chip flex flex-col justify-between p-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-left cursor-pointer transition-all hover:border-white/20"
-            data-name="Full HD"
-            data-sub="1920 × 1080 • Standard FHD • Fast Download"
-            data-w="1920"
-            data-h="1080"
-            data-suffix="1080p"
+            data-mode="preset"
+            data-name="Phone FHD"
+            data-sub="1080 × 1920 • 9:16 Portrait HD • Fast Download"
+            data-w="1080"
+            data-h="1920"
+            data-suffix="phone-fhd"
           >
             <div class="flex items-center gap-1 text-[11px] font-bold text-gray-200">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
               <span>FHD</span>
             </div>
-            <div class="text-[9px] font-mono text-gray-400 mt-1">1920 × 1080</div>
+            <div class="text-[9px] font-mono text-gray-400 mt-1">1080 × 1920</div>
+          </button>
+
+          <!-- Desktop 4K Wide 16:9 -->
+          <button
+            class="mobile-res-chip flex flex-col justify-between p-2.5 rounded-xl border border-white/10 bg-white/[0.04] text-left cursor-pointer transition-all hover:border-white/20"
+            data-mode={isPortraitWallpaper ? 'preset' : 'native'}
+            data-name="Desktop 4K"
+            data-sub="3840 × 2160 • 16:9 Wide Desktop • No Watermark"
+            data-w="3840"
+            data-h="2160"
+            data-suffix="desktop-4k"
+          >
+            <div class="flex items-center gap-1 text-[11px] font-bold text-gray-200">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>Wide</span>
+            </div>
+            <div class="text-[9px] font-mono text-gray-400 mt-1">3840 × 2160</div>
           </button>
         </div>
 
@@ -2214,6 +2229,7 @@ const schema = {
       const suffix = btn.getAttribute('data-suffix');
 
       if (downloadBtn && w && h && name) {
+        downloadBtn.setAttribute('data-mode', 'preset');
         downloadBtn.setAttribute('data-width', w);
         downloadBtn.setAttribute('data-height', h);
         const originalFilename = downloadBtn.getAttribute('data-filename') || 'walpix-wallpaper.jpg';
@@ -2236,12 +2252,24 @@ const schema = {
     downloadBtn.addEventListener('click', async () => {
       const url = downloadBtn.getAttribute('data-url');
       const filename = downloadBtn.getAttribute('data-filename') || 'walpix-wallpaper-4k.jpg';
+      const mode = downloadBtn.getAttribute('data-mode') || 'native';
       const targetW = parseInt(downloadBtn.getAttribute('data-width') || '3840');
       const targetH = parseInt(downloadBtn.getAttribute('data-height') || '2160');
 
       if (!url) return;
 
       const proxyUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename)}`;
+
+      // When downloading the original untouched file on desktop, preserve true native orientation & lossless bytes
+      if (mode === 'native') {
+        const a = document.createElement('a');
+        a.href = proxyUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        return;
+      }
 
       downloadBtn.classList.add('opacity-75');
       try {
@@ -2342,6 +2370,7 @@ const schema = {
         activeResLabel.textContent = `${res} (${name})`;
       }
       if (downloadBtn && res && name) {
+        downloadBtn.setAttribute('data-mode', 'preset');
         if (name.includes('4K')) {
           downloadBtn.setAttribute('data-width', '3840');
           downloadBtn.setAttribute('data-height', '2160');
@@ -2491,6 +2520,7 @@ const schema = {
       const sub = chip.getAttribute('data-sub');
 
       if (downloadBtn && w && h && name) {
+        downloadBtn.setAttribute('data-mode', 'preset');
         downloadBtn.setAttribute('data-width', w);
         downloadBtn.setAttribute('data-height', h);
         const originalFilename = downloadBtn.getAttribute('data-filename') || 'wallpaper.jpg';
@@ -2694,8 +2724,9 @@ const schema = {
     mobileDownloadBtn.addEventListener('click', async () => {
       const url = mobileDownloadBtn.getAttribute('data-url');
       const filename = mobileDownloadBtn.getAttribute('data-filename') || 'wallpaper.jpg';
-      const targetW = parseInt(mobileDownloadBtn.getAttribute('data-width') || '3840', 10);
-      const targetH = parseInt(mobileDownloadBtn.getAttribute('data-height') || '2160', 10);
+      const mode = mobileDownloadBtn.getAttribute('data-mode') || 'preset';
+      let targetW = parseInt(mobileDownloadBtn.getAttribute('data-width') || '1440', 10);
+      let targetH = parseInt(mobileDownloadBtn.getAttribute('data-height') || '2560', 10);
 
       if (!url) return;
 
@@ -2711,6 +2742,26 @@ const schema = {
           img.onload = () => resolve();
           img.onerror = () => reject();
         });
+
+        const srcIsPortrait = img.naturalHeight >= img.naturalWidth;
+        const targetIsPortrait = targetH >= targetW;
+
+        // If native mode and actual image orientation already matches requested orientation, deliver untouched original file
+        if (mode === 'native' && srcIsPortrait === targetIsPortrait) {
+          const a = document.createElement('a');
+          a.href = proxyUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          return;
+        }
+
+        // Guard: if catalog metadata said portrait (mode=native) so targetW/H might be mismatched, ensure portrait output on mobile default
+        if (targetIsPortrait && targetW >= targetH) {
+          targetW = 1440;
+          targetH = 2560;
+        }
 
         const canvas = document.createElement('canvas');
         canvas.width = targetW;
@@ -2798,6 +2849,7 @@ const schema = {
       if (activeSub) activeSub.className = 'text-[9px] font-mono text-[#C2FF06]/90 mt-1';
 
       // 3. Update download button attributes
+      const mode = chip.getAttribute('data-mode') || 'preset';
       const name = chip.getAttribute('data-name');
       const sub = chip.getAttribute('data-sub');
       const w = chip.getAttribute('data-w');
@@ -2805,11 +2857,12 @@ const schema = {
       const suffix = chip.getAttribute('data-suffix');
 
       if (mobileDownloadBtn && w && h) {
+        mobileDownloadBtn.setAttribute('data-mode', mode);
         mobileDownloadBtn.setAttribute('data-width', w);
         mobileDownloadBtn.setAttribute('data-height', h);
         if (suffix) {
           const currentFilename = mobileDownloadBtn.getAttribute('data-filename') || 'wallpaper.jpg';
-          const baseName = currentFilename.replace(/-[a-z0-9]+\.jpg$/, '');
+          const baseName = currentFilename.replace(/-(phone-4k|mobile-tall|phone-fhd|desktop-4k|[a-z0-9]+)\.jpg$/, '');
           mobileDownloadBtn.setAttribute('data-filename', `${baseName}-${suffix}.jpg`);
         }
       }
