@@ -1,20 +1,36 @@
 # WALPIX 4K Production SEO & AdSense robots.txt
 User-agent: *
 Allow: /
+Allow: /wallpapers/
+Allow: /category/
+Allow: /blog/
+Allow: /tag/
+Allow: /collections/
+Allow: /tools
+Allow: /tool/
+Allow: /screen/
+Allow: /topic/
+Allow: /color/
+Allow: /resolution/
 Disallow: /api/
 Disallow: /admin/
-Disallow: /search?*
 
-# Allow Google AdSense & MediaPartners Crawler full access
-User-agent: Mediapartners-Google
-Allow: /
-
+# Allow Google Crawlers & AdSense MediaPartners full content access
 User-agent: Googlebot
 Allow: /
+Allow: /wallpapers/
+Allow: /category/
+Allow: /blog/
+Allow: /tag/
+Disallow: /api/
+Disallow: /admin/
 
 User-agent: Googlebot-Image
 Allow: /
 
-# Sitemap Index location
+User-agent: Mediapartners-Google
+Allow: /
+
+# Sitemaps
 Sitemap: https://www.walpix.site/sitemap.xml
-Sitemap: https://www.walpix.site/sitemap-index.xml
+Sitemap: https://www.walpix.site/sitemap-wallpapers.xml

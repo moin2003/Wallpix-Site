@@ -29,7 +29,7 @@ const {
 } = Astro.props;
 
 const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION || '';
-const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID || '';
+const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID || 'G-0QNLV7CXFE';
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://www.walpix.site');
 const siteOrigin = Astro.url.origin || 'https://www.walpix.site';
@@ -68,6 +68,14 @@ const activeSchema = schema || defaultWebsiteSchema;
 <!doctype html>
 <html lang="en" class="dark scroll-smooth">
   <head>
+    <!-- Google tag (gtag.js) - Google Analytics 4 -->
+    {gaMeasurementId && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}></script>
+        <script is:inline set:html={`window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', '${gaMeasurementId}');`}></script>
+      </>
+    )}
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Critical for hotlinked CDN images bypass -->
@@ -104,19 +112,6 @@ const activeSchema = schema || defaultWebsiteSchema;
 
     <!-- Pinterest Domain Verification -->
     <meta name="p:domain_verify" content="e2d89faa4ee5f5bd0fc00329959210d8" />
-
-    <!-- Google Analytics 4 (GA4) Slot -->
-    {gaMeasurementId && (
-      <>
-        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}></script>
-        <script is:inline define:vars={{ gaMeasurementId }}>
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', gaMeasurementId);
-        </script>
-      </>
-    )}
 
     <!-- Open Graph / Facebook & WhatsApp -->
     <meta property="og:site_name" content="WALPIX 4K" />
