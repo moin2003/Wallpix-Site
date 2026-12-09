@@ -23,9 +23,6 @@ export async function getStaticPaths() {
     if (!map.has(cat.slug)) {
       map.set(cat.slug, { name: cat.name, slug: cat.slug, icon: cat.icon });
     }
-    if (!map.has(cat.id)) {
-      map.set(cat.id, { name: cat.name, slug: cat.id, icon: cat.icon });
-    }
   });
 
   return Array.from(map.values()).map((cat) => ({
@@ -206,7 +203,7 @@ const subTopicsList = taxonomyCat?.subTopics || [];
           <div class="flex flex-wrap gap-2 max-h-56 sm:max-h-64 overflow-y-auto no-scrollbar py-1" id="category-topic-cloud">
             {subTopicsList.map((topic) => {
               const liveCount = getLiveSubTopicCount(topic.slug);
-              const displayCount = liveCount > 0 ? liveCount : topic.count.replace(/[^0-9]/g, '') || 20;
+              const displayCount = liveCount > 0 ? liveCount : String(topic.count || '').replace(/[^0-9]/g, '') || 20;
               return (
                 <a
                   href={`/category/${categoryInfo.slug}/${topic.slug}`}

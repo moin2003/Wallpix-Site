@@ -1,11 +1,12 @@
 export const prerender = true;
 import type { APIRoute } from 'astro';
-import { getAllTags } from '../data/wallpapers';
+import { getAllTags, CATEGORIES } from '../data/wallpapers';
 
 export const GET: APIRoute = async () => {
   const siteUrl = 'https://www.walpix.site';
   const currentDate = new Date().toISOString().split('T')[0];
-  const allTags = getAllTags();
+  const categorySlugSet = new Set(CATEGORIES.map((c) => c.slug));
+  const allTags = getAllTags().filter((t) => t.count > 0 && !categorySlugSet.has(t.slug));
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

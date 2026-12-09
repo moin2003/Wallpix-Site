@@ -8,6 +8,9 @@ const isVercel = Boolean(process.env.VERCEL);
 // https://astro.build/config
 export default defineConfig({
   output: 'server',
+  build: {
+    format: 'file',
+  },
   adapter: isVercel ? vercel() : cloudflare(),
   devToolbar: {
     enabled: false,

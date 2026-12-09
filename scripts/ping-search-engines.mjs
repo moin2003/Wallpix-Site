@@ -52,6 +52,24 @@ function gatherUrls() {
   ];
   blogSlugs.forEach(slug => urls.add(`https://${DOMAIN}/blog/${slug}`));
 
+  // Auto-discover any Markdown blog posts in content/blog/*.md
+  try {
+    const mdBlogDir = path.resolve('content/blog');
+    if (fs.existsSync(mdBlogDir)) {
+      for (const file of fs.readdirSync(mdBlogDir)) {
+        if (file.endsWith('.md') && !file.startsWith('_')) {
+          const rawMd = fs.readFileSync(path.join(mdBlogDir, file), 'utf8');
+          if (/^draft:\s*true/m.test(rawMd)) continue;
+          const slugMatch = rawMd.match(/^slug:\s*["']?([a-z0-9-]+)["']?/m);
+          const slug = slugMatch ? slugMatch[1] : file.replace(/\.md$/i, '').toLowerCase();
+          if (slug) urls.add(`https://${DOMAIN}/blog/${slug}`);
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('[IndexNow] Could not scan content/blog:', err.message);
+  }
+
   // 4. Sample Fresh Wallpapers from Catalog
   try {
     const catalogPath = path.resolve('public/data/catalog.json');

@@ -1,8 +1,45 @@
 import { defineMiddleware } from 'astro:middleware';
+import { CATEGORIES, resolveCategorySlug } from './data/wallpapers';
+
+const CANONICAL_CATEGORY_SLUGS = new Set(CATEGORIES.map((c) => c.slug));
 
 export const onRequest = defineMiddleware(async (context, next) => {
-  const response = await next();
   const pathname = context.url.pathname;
+  const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/';
+
+  // 0. SEO 301 Redirects for legacy/broken/duplicate routes
+  if (cleanPath === '/tool/resizer') {
+    return context.redirect(`/tool/cropper${context.url.search}`, 301);
+  }
+  if (cleanPath === '/screen/for-laptop') {
+    return context.redirect('/screen/desktop-wallpapers', 301);
+  }
+  if (cleanPath === '/screen/for-iphone') {
+    return context.redirect('/screen/phone-wallpapers', 301);
+  }
+
+  // Canonicalize legacy/duplicate/unslugified /category/* paths (e.g. /category/nature -> /category/nature-scenery, /category/anime-&-manga -> /category/anime)
+  const catMatch = cleanPath.match(/^\/category\/([^/]+)(\/[^/]+)?$/);
+  if (catMatch) {
+    let rawCat = catMatch[1];
+    try {
+      rawCat = decodeURIComponent(rawCat);
+    } catch {}
+    const subSegment = catMatch[2] || '';
+    const lowerRaw = rawCat.toLowerCase();
+
+    if (lowerRaw === 'curated-phone' && !subSegment) {
+      return context.redirect('/screen/phone-wallpapers', 301);
+    }
+
+    if (!CANONICAL_CATEGORY_SLUGS.has(lowerRaw)) {
+      const resolved = resolveCategorySlug(rawCat);
+      const targetCat = resolved === 'all' && lowerRaw !== 'all' && lowerRaw !== 'all-wallpapers' ? 'all' : resolved;
+      return context.redirect(`/category/${targetCat}${subSegment}`, 301);
+    }
+  }
+
+  const response = await next();
 
   // 1. Image Download Proxy API - Immutable Edge Caching
   // Images from upstream CDN are static and immutable; caching for 7 days saves Cloudflare Worker CPU

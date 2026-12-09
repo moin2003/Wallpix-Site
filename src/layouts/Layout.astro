@@ -14,6 +14,7 @@ interface Props {
   type?: string;
   schema?: any;
   preloadImage?: string;
+  canonical?: string;
 }
 
 const {
@@ -26,12 +27,14 @@ const {
   type = 'website',
   schema,
   preloadImage,
+  canonical,
 } = Astro.props;
 
 const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION || '';
 const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID || 'G-0QNLV7CXFE';
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site || 'https://www.walpix.site');
+const cleanPathname = Astro.url.pathname.length > 1 ? Astro.url.pathname.replace(/\/+$/, '') : '/';
+const canonicalURL = canonical || new URL(cleanPathname, Astro.site || 'https://www.walpix.site').toString();
 const siteOrigin = Astro.url.origin || 'https://www.walpix.site';
 const rawImage = image || '/images/walpix-og-banner.jpg';
 const socialImageUrl = rawImage.startsWith('http')

@@ -9,7 +9,7 @@ import CollageCollectionCard from '../../components/CollageCollectionCard.astro'
 import Footer from '../../components/Footer.astro';
 import { ADSENSE_CONFIG } from '../../config/adsense';
 import { MAIN_CATEGORIES, type SubTopic } from '../../data/taxonomy';
-import { getAllTags, getTagBySlug, getWallpapersByTag, getWallpapersByCategory, wallpapers, type TagHubItem, type Wallpaper } from '../../data/wallpapers';
+import { getAllTags, getTagBySlug, getWallpapersByTag, getWallpapersByCategory, CATEGORIES, wallpapers, type TagHubItem, type Wallpaper } from '../../data/wallpapers';
 import { getOptimizedThumbUrl } from '../../utils/imageOptimizer';
 
 // High-reliability thumbnail resolver with 100% verified 4K covers
@@ -152,6 +152,7 @@ if (parentCat && parentCat.subTopics && parentCat.subTopics.length > 0) {
     });
 }
 
+const allTags = getAllTags();
 const relatedTagsMap = new Map<string, TagHubItem>();
 
 // 1. Sibling series from the same parent category FIRST (e.g. Naruto, Bleach, One Piece)
@@ -161,7 +162,7 @@ for (const sib of siblingSubTopics) {
     relatedTagsMap.set(sib.slug, {
       name: sib.name,
       slug: sib.slug,
-      count: liveCount > 0 ? liveCount : parseInt(sib.count.replace(/[^0-9]/g, '')) || 24,
+      count: liveCount > 0 ? liveCount : parseInt(String(sib.count || '').replace(/[^0-9]/g, '')) || 24,
     });
   }
   if (relatedTagsMap.size >= 16) break;
@@ -273,6 +274,10 @@ const schema = {
     })),
   },
 };
+const exactCategoryDupe = CATEGORIES.find((c) => c.slug !== 'all' && c.slug === tagInfo.slug);
+const tagCanonicalUrl = exactCategoryDupe
+  ? `https://www.walpix.site/category/${exactCategoryDupe.slug}`
+  : `https://www.walpix.site/tag/${tagInfo.slug}`;
 ---
 
 <Layout
@@ -280,6 +285,7 @@ const schema = {
   description={metaDescription}
   image={heroImage}
   schema={schema}
+  canonical={tagCanonicalUrl}
 >
   <!-- Global Navigation Header -->
   <Header />
@@ -569,7 +575,8 @@ const schema = {
                           </a>
 
                           <a
-                            href={`/tool/resizer?url=${encodeURIComponent(wp.sourceCdn)}`}
+                            href={`/tool/cropper?url=${encodeURIComponent(wp.sourceCdn)}`}
+                            rel="nofollow"
                             class="h-10 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-walpix-lime/40 text-xs font-semibold text-white/80 hover:text-white flex items-center gap-1.5 transition-all cursor-pointer"
                             title="Canvas Resizer"
                           >
@@ -581,6 +588,7 @@ const schema = {
 
                           <a
                             href={`/tool/cropper?url=${encodeURIComponent(wp.sourceCdn)}`}
+                            rel="nofollow"
                             class="h-10 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-walpix-lime/40 text-xs font-semibold text-white/80 hover:text-white flex items-center gap-1.5 transition-all cursor-pointer"
                             title="Custom Crop & Aspect Ratio"
                           >

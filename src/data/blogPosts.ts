@@ -16,7 +16,7 @@ export interface BlogPost {
   relatedWallpaperSlugs: string[];
 }
 
-export const blogPosts: BlogPost[] = [
+const builtInBlogPosts: BlogPost[] = [
   {
     slug: 'cyberpunk-edgerunners-2-wallpapers-night-city-4k',
     title: 'Cyberpunk Edgerunners 2 Wallpapers: Best Night City 4K Picks',
@@ -2438,4 +2438,62 @@ export const blogPosts: BlogPost[] = [
       <p>Cyberpunk is not a color grading filter; it is an optical lighting logic. It depicts a world where illumination is entirely artificial, highly directional, multiplied by rain-soaked surfaces, and diffused through dense particulate haze. When you capture authentic physical light in-camera, preserve white-hot neon cores, and maintain zero-nit black fields, your frames stop looking like cheap digital filters and begin breathing with genuine cinematic power.</p>
     `,
   },
+];
+
+// File-based Markdown Blog Loader (content/blog/*.md)
+// Drop any new .md file in content/blog/ and push to Git — auto-builds /blog/[slug], /blog index, and sitemap-main.xml
+const markdownFiles = import.meta.glob('../../content/blog/*.md', { eager: true }) as Record<
+  string,
+  { frontmatter: Record<string, any>; compiledContent: () => string }
+>;
+
+const markdownBlogPosts: BlogPost[] = Object.entries(markdownFiles)
+  .filter(([filePath, mod]) => {
+    const fileName = filePath.split('/').pop() || '';
+    if (fileName.startsWith('_')) return false;
+    if (mod?.frontmatter?.draft === true) return false;
+    return Boolean(mod?.frontmatter?.title);
+  })
+  .map(([filePath, mod]) => {
+    const fm = mod.frontmatter || {};
+    const fileBase = (filePath.split('/').pop() || '').replace(/\.md$/i, '');
+    const slug = String(fm.slug || fileBase)
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    const htmlContent = typeof mod.compiledContent === 'function' ? mod.compiledContent() : '';
+    const wordCount = htmlContent.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+    const autoReadTime = `${Math.max(3, Math.round(wordCount / 220))} min read`;
+
+    return {
+      slug,
+      title: String(fm.title),
+      excerpt: String(fm.excerpt || fm.description || ''),
+      publishDate: String(fm.publishDate || fm.date || new Date().toISOString().split('T')[0]),
+      readTime: String(fm.readTime || autoReadTime),
+      author: {
+        name: String(fm.author?.name || fm.authorName || 'Alex Vance'),
+        avatar: String(
+          fm.author?.avatar ||
+            fm.authorAvatar ||
+            'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&q=80'
+        ),
+        role: String(fm.author?.role || fm.authorRole || 'Display Hardware & Calibration Specialist'),
+      },
+      coverImage: String(fm.coverImage || fm.image || '/images/walpix-og-banner.jpg'),
+      category: String(fm.category || 'Display Guides'),
+      tags: Array.isArray(fm.tags) ? fm.tags.map(String) : ['4K Wallpapers', 'Display Guide'],
+      content: htmlContent,
+      relatedWallpaperSlugs: Array.isArray(fm.relatedWallpaperSlugs)
+        ? fm.relatedWallpaperSlugs.map(String)
+        : [],
+    };
+  })
+  .sort((a, b) => b.publishDate.localeCompare(a.publishDate));
+
+const markdownSlugs = new Set(markdownBlogPosts.map((p) => p.slug));
+export const blogPosts: BlogPost[] = [
+  ...markdownBlogPosts,
+  ...builtInBlogPosts.filter((p) => !markdownSlugs.has(p.slug)),
 ];

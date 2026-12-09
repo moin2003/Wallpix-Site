@@ -38,16 +38,46 @@ const currentUrl = `https://www.walpix.site/blog/${post.slug}`;
 const shareText = encodeURIComponent(`${post.title} via @thewallpix`);
 const shareUrl = encodeURIComponent(currentUrl);
 
-// JSON-LD Schema (Article + BreadcrumbList)
+const resolvedCoverUrl = post.coverImage.startsWith('http')
+  ? post.coverImage
+  : `https://www.walpix.site${post.coverImage}`;
+
+// JSON-LD Schema (Article + Licensable ImageObject + BreadcrumbList)
 const articleSchema = {
   '@context': 'https://schema.org',
   '@graph': [
+    {
+      '@type': 'ImageObject',
+      '@id': `${currentUrl}#primaryimage`,
+      name: `${post.title} - 4K Display Guide`,
+      caption: post.excerpt,
+      contentUrl: resolvedCoverUrl,
+      thumbnailUrl: resolvedCoverUrl,
+      encodingFormat: 'image/jpeg',
+      width: '3840',
+      height: '2160',
+      license: 'https://www.walpix.site/terms',
+      acquireLicensePage: 'https://www.walpix.site/terms',
+      creditText: 'WALPIX 4K Wallpapers',
+      copyrightNotice: '© 2026 WALPIX 4K - Free for personal use',
+      creator: {
+        '@type': 'Organization',
+        name: 'WALPIX 4K Studio',
+        url: 'https://www.walpix.site',
+      },
+      author: {
+        '@type': 'Person',
+        name: post.author.name,
+      },
+    },
     {
       '@type': 'BlogPosting',
       '@id': `${currentUrl}#article`,
       headline: post.title,
       description: post.excerpt,
-      image: post.coverImage,
+      image: {
+        '@id': `${currentUrl}#primaryimage`,
+      },
       datePublished: post.publishDate,
       dateModified: post.publishDate,
       author: {

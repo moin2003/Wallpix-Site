@@ -8,14 +8,17 @@ export const GET: APIRoute = async () => {
   const currentDate = new Date().toISOString().split('T')[0];
 
   const corePages = [
-    { url: '', priority: '1.0', changefreq: 'daily' },
+    { url: '/', priority: '1.0', changefreq: 'daily' },
     { url: '/wallpapers', priority: '0.9', changefreq: 'daily' },
     { url: '/categories', priority: '0.9', changefreq: 'weekly' },
+    { url: '/topics', priority: '0.8', changefreq: 'weekly' },
     { url: '/collections', priority: '0.8', changefreq: 'weekly' },
     { url: '/community', priority: '0.7', changefreq: 'weekly' },
     { url: '/blog', priority: '0.8', changefreq: 'daily' },
+    { url: '/tools', priority: '0.8', changefreq: 'monthly' },
     { url: '/tool/cropper', priority: '0.8', changefreq: 'monthly' },
     { url: '/tool/avatar', priority: '0.8', changefreq: 'monthly' },
+    { url: '/tool/splitter', priority: '0.8', changefreq: 'monthly' },
     { url: '/tool/mockup', priority: '0.8', changefreq: 'monthly' },
     { url: '/privacy', priority: '0.3', changefreq: 'monthly' },
     { url: '/terms', priority: '0.3', changefreq: 'monthly' },

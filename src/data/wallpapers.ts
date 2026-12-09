@@ -103,7 +103,84 @@ export const CATEGORIES = [
   { name: 'Comics & Superheroes', slug: 'superheroes', icon: 'zap' },
   { name: 'Holidays & Festivals', slug: 'holidays', icon: 'sparkles' },
   { name: 'Food & Culinary', slug: 'food', icon: 'sparkles' },
+  { name: 'AI Art', slug: 'ai-generated', icon: 'sparkles' },
 ];
+
+const CANONICAL_CATEGORY_MAP: Record<string, string> = {
+  'all': 'all',
+  'all-wallpapers': 'all',
+  '4k-ultra-hd': '4k-ultra-hd',
+  'hd-wallpapers': 'hd-wallpapers',
+  'movies': 'movies',
+  'movies-tv': 'movies',
+  'movies-tv-shows': 'movies',
+  'tv-shows': 'tv-shows',
+  'tv-shows-series': 'tv-shows',
+  'anime': 'anime',
+  'anime-manga': 'anime',
+  'anime-gaming': 'anime',
+  'gaming': 'gaming',
+  'amoled': 'amoled-black',
+  'amoled-black': 'amoled-black',
+  'amoled-dark-minimal': 'amoled-black',
+  'cyberpunk': 'cyberpunk-neon',
+  'cyberpunk-neon': 'cyberpunk-neon',
+  'cyberpunk-sci-fi': 'cyberpunk-neon',
+  'nature': 'nature-scenery',
+  'nature-scenery': 'nature-scenery',
+  'nature-landscapes': 'nature-scenery',
+  'minimalist': 'minimalist-abstract',
+  'minimalist-abstract': 'minimalist-abstract',
+  'cars': 'cars-supercars',
+  'cars-bikes': 'cars-supercars',
+  'cars-supercars': 'cars-supercars',
+  'cartoon': 'cartoon',
+  'cartoons': 'cartoon',
+  'cartoons-animation': 'cartoon',
+  'music': 'music',
+  'music-artists': 'music',
+  'music-bands': 'music',
+  'space': 'space-cosmic',
+  'space-cosmic': 'space-cosmic',
+  'space-sci-fi': 'space-cosmic',
+  'dark-mode': 'dark-mode',
+  'dark-mode-mystery': 'dark-mode',
+  'fantasy': 'fantasy',
+  'fantasy-mythical': 'fantasy',
+  'city': 'city',
+  'city-architecture': 'city',
+  'animals': 'animals',
+  'animals-wildlife': 'animals',
+  'sports': 'sports',
+  'sports-racing': 'sports',
+  'sports-athletes': 'sports',
+  'celebrities': 'celebrities',
+  'celebrities-icons': 'celebrities',
+  'celebrities-music': 'celebrities',
+  'superhero': 'superheroes',
+  'superheroes': 'superheroes',
+  'comics': 'superheroes',
+  'comics-superheroes': 'superheroes',
+  'holidays': 'holidays',
+  'holidays-festivals': 'holidays',
+  'food': 'food',
+  'food-culinary': 'food',
+  'ai-generated': 'ai-generated',
+  'ai-art': 'ai-generated',
+};
+
+export function resolveCategorySlug(rawCategory?: string): string {
+  if (!rawCategory) return 'all';
+  const normalized = rawCategory
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, ' ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (CANONICAL_CATEGORY_MAP[normalized]) return CANONICAL_CATEGORY_MAP[normalized];
+  const exact = CATEGORIES.find((c) => c.slug === normalized);
+  return exact ? exact.slug : 'all';
+}
 
 export const RESOLUTIONS = [
   { name: 'Desktop 4K UHD', width: 3840, height: 2160, aspect: '16:9', popular: true },
@@ -293,6 +370,7 @@ const CATEGORY_SYNONYMS: Record<string, string[]> = {
   'comics': ['comic', 'comics', 'superhero', 'superheroes', 'marvel', 'dc', 'batman', 'deadpool', 'mcu', 'harley-quinn', 'hulk', 'daredevil', 'superman', 'wonder-woman', 'avengers', 'gwen-stacy', 'loki'],
   'holidays': ['holiday', 'holidays', 'festival', 'christmas', 'halloween', 'new-year', 'valentine', 'thanksgiving', 'easter', 'santa', 'fireworks', 'lights', 'celebration', 'party', 'winter', 'snow'],
   'food': ['food', 'culinary', 'coffee', 'fruit', 'fruits', 'pizza', 'burger', 'dessert', 'ice-cream', 'chocolate', 'cake', 'sushi', 'pasta', 'tea', 'sweets', 'drink', 'beverage', 'delicious'],
+  'ai-generated': ['ai', 'cyberpunk', 'futuristic', 'neon', 'abstract', 'fantasy', 'digital', 'render', 'sci-fi'],
 };
 
 // Internal helper to compute category wallpapers

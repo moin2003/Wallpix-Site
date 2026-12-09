@@ -9,7 +9,7 @@ import CollageCollectionCard from '../../../components/CollageCollectionCard.ast
 import Footer from '../../../components/Footer.astro';
 import { ADSENSE_CONFIG } from '../../../config/adsense';
 import { MAIN_CATEGORIES } from '../../../data/taxonomy';
-import { getAllTags, getWallpapersByTag, slugifyTag, wallpapers, getLiveSubTopicCount } from '../../../data/wallpapers';
+import { getAllTags, getWallpapersByTag, getWallpapersByCategory, slugifyTag, wallpapers, getLiveSubTopicCount } from '../../../data/wallpapers';
 import { getOptimizedThumbUrl } from '../../../utils/imageOptimizer';
 
 interface Props {
@@ -36,12 +36,8 @@ const directMatches = getWallpapersByTag(subTopic.slug);
 // Parent category details
 const parentCategory = categoryInfo.name;
 
-// Find related wallpapers within the same parent category
-const sameCategoryWallpapers = wallpapers.filter(
-  (w) =>
-    (w.category || '').toLowerCase().includes(categoryInfo.id.toLowerCase()) ||
-    (w.category || '').toLowerCase().includes(categoryInfo.slug.toLowerCase())
-);
+// Find related wallpapers within the same parent category via O(1) indexed lookup
+const sameCategoryWallpapers = getWallpapersByCategory(categoryInfo.slug || categoryInfo.id);
 
 // Fallback stream if direct matches are fewer than 6
 const wallpapersList =
@@ -49,31 +45,22 @@ const wallpapersList =
     ? directMatches.slice(0, 36)
     : sameCategoryWallpapers.slice(0, 18);
 
-// Similar wallpapers for bottom multi-column grid
+// Similar wallpapers for bottom multi-column grid via O(1) lookup
 const streamIds = new Set(wallpapersList.slice(0, 8).map((w) => w.id));
-const potentialSimilar = wallpapers.filter(
-  (w) =>
-    !streamIds.has(w.id) &&
-    ((categoryInfo && (w.category || '').toLowerCase().includes(categoryInfo.id.toLowerCase())) ||
-      (w.tags && w.tags.some((t) => t.toLowerCase().includes(subTopic.slug) || subTopic.slug.includes(t.toLowerCase()))))
-);
-const similarWallpapers = Array.from(
-  new Set([...potentialSimilar, ...sameCategoryWallpapers.filter((w) => !streamIds.has(w.id))])
-).slice(0, 8);
+const similarWallpapers = sameCategoryWallpapers.filter((w) => !streamIds.has(w.id)).slice(0, 8);
 
 // Intelligent related sibling subtopics from same category
-const siblingSubTopics = (MAIN_CATEGORIES.find((c) => c.id === categoryInfo.id)?.subTopics || [])
+const parentCatObj = MAIN_CATEGORIES.find((c) => c.id === categoryInfo.id || c.slug === categoryInfo.slug);
+const siblingSubTopics = (parentCatObj?.subTopics || [])
   .filter((s) => s.slug !== subTopic.slug)
   .slice(0, 18);
 
 function getThumbnailForSub(sSlug: string, index = 0): string {
-  const match = wallpapers.find(
-    (w) =>
-      w.sourceCdn?.startsWith('http') &&
-      (w.tags || []).some((t) => slugifyTag(t) === sSlug)
-  );
-  if (match?.sourceCdn) return match.sourceCdn;
-  if (sameCategoryWallpapers[index % sameCategoryWallpapers.length]?.sourceCdn) {
+  const subObj = parentCatObj?.subTopics?.find((s) => s.slug === sSlug);
+  if (subObj && (subObj as any).cover) return (subObj as any).cover;
+  const tagMatches = getWallpapersByTag(sSlug);
+  if (tagMatches.length > 0 && tagMatches[0]?.sourceCdn) return tagMatches[0].sourceCdn;
+  if (sameCategoryWallpapers.length > 0 && sameCategoryWallpapers[index % sameCategoryWallpapers.length]?.sourceCdn) {
     return sameCategoryWallpapers[index % sameCategoryWallpapers.length].sourceCdn;
   }
   return 'https://wallpapercat.com/w/full/f/9/6/1302353-3840x2160-desktop-4k-anime-background-image.jpg';
@@ -84,7 +71,7 @@ const relatedTagsWithThumbs = siblingSubTopics.map((sib, i) => {
   return {
     name: sib.name,
     slug: sib.slug,
-    count: liveCount > 0 ? liveCount : (parseInt((sib as any).count?.replace(/[^0-9]/g, '')) || 24),
+    count: liveCount > 0 ? liveCount : (parseInt(String((sib as any).count || '').replace(/[^0-9]/g, '')) || 24),
     thumb: getThumbnailForSub(sib.slug, i),
   };
 });
@@ -184,6 +171,7 @@ const schema = {
   description={metaDescription}
   image={heroImage}
   schema={schema}
+  canonical={`https://www.walpix.site/tag/${subTopic.slug}`}
 >
   <!-- Global Navigation Header -->
   <Header />
@@ -433,7 +421,8 @@ const schema = {
                           </a>
 
                           <a
-                            href={`/tool/resizer?url=${encodeURIComponent(wp.sourceCdn)}`}
+                            href={`/tool/cropper?url=${encodeURIComponent(wp.sourceCdn)}`}
+                            rel="nofollow"
                             class="h-10 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-walpix-lime/40 text-xs font-semibold text-white/80 hover:text-white flex items-center gap-1.5 transition-all cursor-pointer"
                             title="Canvas Resizer"
                           >
@@ -445,6 +434,7 @@ const schema = {
 
                           <a
                             href={`/tool/cropper?url=${encodeURIComponent(wp.sourceCdn)}`}
+                            rel="nofollow"
                             class="h-10 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-walpix-lime/40 text-xs font-semibold text-white/80 hover:text-white flex items-center gap-1.5 transition-all cursor-pointer"
                             title="Custom Crop & Aspect Ratio"
                           >
