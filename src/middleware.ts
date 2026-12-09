@@ -5,7 +5,8 @@ const CANONICAL_CATEGORY_SLUGS = new Set(CATEGORIES.map((c) => c.slug));
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const pathname = context.url.pathname;
-  const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '/';
+  const withoutHtml = pathname.replace(/\/index\.html$/i, '').replace(/\.html$/i, '');
+  const cleanPath = withoutHtml.length > 1 ? withoutHtml.replace(/\/+$/, '') : '/';
 
   // 0. SEO 301 Redirects for legacy/broken/duplicate routes
   if (cleanPath === '/tool/resizer') {

@@ -33,7 +33,8 @@ const {
 const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION || '';
 const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID || 'G-0QNLV7CXFE';
 
-const cleanPathname = Astro.url.pathname.length > 1 ? Astro.url.pathname.replace(/\/+$/, '') : '/';
+const rawPathname = Astro.url.pathname.replace(/\/index\.html$/i, '').replace(/\.html$/i, '');
+const cleanPathname = rawPathname.length > 1 ? rawPathname.replace(/\/+$/, '') : '/';
 const canonicalURL = canonical || new URL(cleanPathname, Astro.site || 'https://www.walpix.site').toString();
 const siteOrigin = Astro.url.origin || 'https://www.walpix.site';
 const rawImage = image || '/images/walpix-og-banner.jpg';
