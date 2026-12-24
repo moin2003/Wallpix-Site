@@ -1,2 +1,2 @@
 export const prerender = false;
-export { GET } from './sitemap.xml';
+export { GET, HEAD } from './sitemap.xml';

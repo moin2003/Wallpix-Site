@@ -49,3 +49,11 @@ ${sitemaps
     },
   });
 };
+
+export const HEAD: APIRoute = async (ctx) => {
+  const res = await GET(ctx);
+  return new Response(null, {
+    status: res.status,
+    headers: res.headers,
+  });
+};
