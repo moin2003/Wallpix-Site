@@ -130,7 +130,21 @@ function submitIndexNow(urlList) {
 }
 
 // Execute
+const args = process.argv.slice(2);
+const urlsArgIndex = args.indexOf('--urls');
 console.log('🚀 Initiating Wallpix Search Engine Pinging Engine...');
-const allUrls = gatherUrls();
-console.log(`[Gathered] ${allUrls.length} high-intent URLs across tools, guides, categories, and 4K wallpapers.`);
-submitIndexNow(allUrls);
+if (urlsArgIndex !== -1) {
+  const customUrls = args
+    .slice(urlsArgIndex + 1)
+    .filter((u) => /^https?:\/\//i.test(u));
+  if (customUrls.length === 0) {
+    console.log('[IndexNow] No valid URLs provided after --urls; skipping submission.');
+    process.exit(0);
+  }
+  console.log(`[Targeted] Submitting ${customUrls.length} explicitly specified URL(s).`);
+  submitIndexNow(customUrls);
+} else {
+  const allUrls = gatherUrls();
+  console.log(`[Gathered] ${allUrls.length} high-intent URLs across tools, guides, categories, and 4K wallpapers.`);
+  submitIndexNow(allUrls);
+}

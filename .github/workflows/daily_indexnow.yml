@@ -1,6 +1,12 @@
 name: Daily Search Engine Auto-IndexNow
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'content/blog/*.md'
+      - '!content/blog/_*.md'
   schedule:
     # Runs automatically every day at 00:00 UTC (06:00 AM Bangladesh Time)
     - cron: '0 0 * * *'
@@ -12,6 +18,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -20,4 +28,25 @@ jobs:
 
       - name: Run IndexNow Ping Engine
         run: |
-          node scripts/ping-search-engines.mjs
+          if [ "${{ github.event_name }}" = "push" ]; then
+            URLS=""
+            while IFS= read -r file; do
+              [ -z "$file" ] && continue
+              base=$(basename "$file")
+              case "$base" in
+                _*) continue ;;
+              esac
+              slug=$(grep -m1 -E '^slug:' "$file" | sed -E "s/^slug:[[:space:]]*[\"']?([a-z0-9-]+)[\"']?.*/\1/" || true)
+              if [ -z "$slug" ]; then
+                slug=$(echo "${base%.md}" | tr '[:upper:]' '[:lower:]')
+              fi
+              URLS="$URLS https://www.walpix.site/blog/$slug"
+            done < <(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'content/blog/*.md')
+            if [ -n "$URLS" ]; then
+              node scripts/ping-search-engines.mjs --urls $URLS https://www.walpix.site/blog https://www.walpix.site/sitemap.xml
+            else
+              echo "No new/modified publishable blog markdown files detected."
+            fi
+          else
+            node scripts/ping-search-engines.mjs
+          fi

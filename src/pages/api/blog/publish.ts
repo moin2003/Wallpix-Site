@@ -171,6 +171,41 @@ async function purgeCloudflareCache(urls: string[], locals: any): Promise<{ purg
   };
 }
 
+async function submitIndexNow(
+  urls: string[],
+  locals: any
+): Promise<{ submitted: boolean; status?: number; urls: string[] }> {
+  const env = getRuntimeEnv(locals);
+  const key =
+    typeof env.INDEXNOW_KEY === 'string' && env.INDEXNOW_KEY.trim()
+      ? env.INDEXNOW_KEY.trim()
+      : 'c34d02843f7445619ec1216bcaf44336';
+  const host = 'www.walpix.site';
+  const payload = {
+    host,
+    key,
+    keyLocation: `https://${host}/${key}.txt`,
+    urlList: urls,
+  };
+
+  try {
+    const res = await fetch('https://api.indexnow.org/indexnow', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+      },
+      body: JSON.stringify(payload),
+    });
+    return {
+      submitted: res.status === 200 || res.status === 202,
+      status: res.status,
+      urls,
+    };
+  } catch {
+    return { submitted: false, urls };
+  }
+}
+
 export const POST: APIRoute = async ({ request, locals }) => {
   // 1. Strict API Key Auth (No key = 401, wrong key = 401)
   const auth = verifyAuthorization(request, locals);
@@ -355,11 +390,20 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
     const ghSync = await syncMarkdownToGitHubIfConfigured(slug, rawMarkdown, title, locals);
     const deployTriggered = await triggerDeployHookIfConfigured(locals);
+    const publishedUrl = `https://www.walpix.site/blog/${slug}`;
     await purgeCloudflareCache(
       [
-        `https://www.walpix.site/blog/${slug}`,
+        publishedUrl,
         'https://www.walpix.site/blog',
         'https://www.walpix.site/sitemap-main.xml',
+      ],
+      locals
+    );
+    const indexNow = await submitIndexNow(
+      [
+        publishedUrl,
+        'https://www.walpix.site/blog',
+        'https://www.walpix.site/sitemap.xml',
       ],
       locals
     );
@@ -370,10 +414,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
         success: true,
         message: 'Blog post published and live',
         slug,
-        url: `https://www.walpix.site/blog/${slug}`,
+        url: publishedUrl,
         file: filePath,
         githubSynced: ghSync.synced,
         redeployTriggered: deployTriggered || ghSync.synced,
+        indexNow,
         rateLimit: {
           limit: MAX_DAILY_REQUESTS,
           used: updatedQuota.used,
