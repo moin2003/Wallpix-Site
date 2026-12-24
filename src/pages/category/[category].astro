@@ -201,7 +201,7 @@ const subTopicsList = taxonomyCat?.subTopics || [];
             </h3>
           </div>
           <div class="flex flex-wrap gap-2 max-h-56 sm:max-h-64 overflow-y-auto no-scrollbar py-1" id="category-topic-cloud">
-            {subTopicsList.map((topic) => {
+            {subTopicsList.slice(0, 60).map((topic) => {
               const liveCount = getLiveSubTopicCount(topic.slug);
               const displayCount = liveCount > 0 ? liveCount : String(topic.count || '').replace(/[^0-9]/g, '') || 20;
               return (

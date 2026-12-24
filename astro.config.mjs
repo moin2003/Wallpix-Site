@@ -21,4 +21,5 @@ export default defineConfig({
     }),
   ],
   site: 'https://www.walpix.site',
+  trailingSlash: 'never',
 });

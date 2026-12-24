@@ -2,41 +2,47 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { collections } from '../data/collections';
 import { getAllMergedBlogPosts } from '../utils/blogStore';
+import { CATALOG_LASTMOD } from '../data/wallpapers';
+
+const LEGAL_LASTMOD = '2026-12-24';
 
 export const GET: APIRoute = async ({ locals }) => {
   const blogPosts = await getAllMergedBlogPosts(locals);
   const siteUrl = 'https://www.walpix.site';
-  const currentDate = new Date().toISOString().split('T')[0];
+
+  const latestBlogDate = blogPosts.reduce((max, p) => {
+    const d = p.updatedDate || p.publishDate || '';
+    return d > max ? d : max;
+  }, CATALOG_LASTMOD);
 
   const corePages = [
-    { url: '/', priority: '1.0', changefreq: 'daily' },
-    { url: '/wallpapers', priority: '0.9', changefreq: 'daily' },
-    { url: '/categories', priority: '0.9', changefreq: 'weekly' },
-    { url: '/topics', priority: '0.8', changefreq: 'weekly' },
-    { url: '/collections', priority: '0.8', changefreq: 'weekly' },
-    { url: '/community', priority: '0.7', changefreq: 'weekly' },
-    { url: '/blog', priority: '0.8', changefreq: 'daily' },
-    { url: '/tools', priority: '0.8', changefreq: 'monthly' },
-    { url: '/tool/cropper', priority: '0.8', changefreq: 'monthly' },
-    { url: '/tool/avatar', priority: '0.8', changefreq: 'monthly' },
-    { url: '/tool/splitter', priority: '0.8', changefreq: 'monthly' },
-    { url: '/tool/mockup', priority: '0.8', changefreq: 'monthly' },
-    { url: '/privacy', priority: '0.3', changefreq: 'monthly' },
-    { url: '/terms', priority: '0.3', changefreq: 'monthly' },
-    { url: '/dmca', priority: '0.3', changefreq: 'monthly' },
-    { url: '/contact', priority: '0.4', changefreq: 'monthly' },
+    { url: '/', lastmod: latestBlogDate },
+    { url: '/wallpapers', lastmod: CATALOG_LASTMOD },
+    { url: '/categories', lastmod: CATALOG_LASTMOD },
+    { url: '/topics', lastmod: CATALOG_LASTMOD },
+    { url: '/collections', lastmod: CATALOG_LASTMOD },
+    { url: '/community', lastmod: CATALOG_LASTMOD },
+    { url: '/blog', lastmod: latestBlogDate },
+    { url: '/tools', lastmod: CATALOG_LASTMOD },
+    { url: '/tool/cropper', lastmod: CATALOG_LASTMOD },
+    { url: '/tool/avatar', lastmod: CATALOG_LASTMOD },
+    { url: '/tool/splitter', lastmod: CATALOG_LASTMOD },
+    { url: '/tool/mockup', lastmod: CATALOG_LASTMOD },
+    { url: '/about', lastmod: LEGAL_LASTMOD },
+    { url: '/privacy', lastmod: '2026-10-04' },
+    { url: '/terms', lastmod: '2026-10-04' },
+    { url: '/dmca', lastmod: '2026-10-04' },
+    { url: '/contact', lastmod: '2026-10-04' },
   ];
 
   const collectionUrls = collections.map((col) => ({
     url: `/collections/${col.slug}`,
-    priority: '0.8',
-    changefreq: 'weekly',
+    lastmod: CATALOG_LASTMOD,
   }));
 
   const blogUrls = blogPosts.map((post) => ({
     url: `/blog/${post.slug}`,
-    priority: '0.8',
-    changefreq: 'monthly',
+    lastmod: post.updatedDate || post.publishDate || CATALOG_LASTMOD,
   }));
 
   const allUrls = [...corePages, ...collectionUrls, ...blogUrls];
@@ -47,9 +53,7 @@ ${allUrls
   .map(
     (item) => `  <url>
     <loc>${siteUrl}${item.url}</loc>
-    <lastmod>${currentDate}</lastmod>
-    <changefreq>${item.changefreq}</changefreq>
-    <priority>${item.priority}</priority>
+    <lastmod>${item.lastmod}</lastmod>
   </url>`
   )
   .join('\n')}

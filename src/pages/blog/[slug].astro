@@ -38,6 +38,12 @@ const shareUrl = encodeURIComponent(currentUrl);
 const resolvedCoverUrl = post.coverImage.startsWith('http')
   ? post.coverImage
   : `https://www.walpix.site${post.coverImage}`;
+const dateModified = post.updatedDate || post.publishDate;
+const formattedUpdatedDate = (() => {
+  const d = new Date(`${dateModified}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return dateModified;
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+})();
 
 // JSON-LD Schema (Article + Licensable ImageObject + BreadcrumbList)
 const articleSchema = {
@@ -76,7 +82,7 @@ const articleSchema = {
         '@id': `${currentUrl}#primaryimage`,
       },
       datePublished: post.publishDate,
-      dateModified: post.publishDate,
+      dateModified: dateModified,
       author: {
         '@type': 'Person',
         name: post.author.name,
@@ -167,7 +173,7 @@ const articleSchema = {
           {post.readTime}
         </span>
         <span class="text-xs text-[#8E949E] font-mono">•</span>
-        <span class="text-xs text-[#8E949E] font-mono">Updated Nov 2026</span>
+        <span class="text-xs text-[#8E949E] font-mono">Updated {formattedUpdatedDate}</span>
       </div>
 
       <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-[1.18]">

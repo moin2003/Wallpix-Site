@@ -329,6 +329,100 @@ for (let i = 0; i < wallpapers.length; i++) {
   wallpaperIndexBySlugMap.set(w.slug, i);
 }
 
+export const CATALOG_LASTMOD = '2026-11-01';
+export const MIN_INDEXABLE_TAG_COUNT = 20;
+export const SOURCE_NAME_TAGS = new Set([
+  'wallpapercat',
+  'forfun',
+  'wallpaper-forfun',
+  'alphacoders',
+  'wallhaven',
+  'unsplash',
+  'pexels',
+  'bing',
+  'wallpaperflare',
+  'hdqwalls',
+  'peakpx',
+  'wallpaperaccess',
+  'wallpaperscraft',
+  '4kwallpapers',
+]);
+
+export function isSourceNameTag(slug: string): boolean {
+  const norm = slugifyTag(slug);
+  return SOURCE_NAME_TAGS.has(norm);
+}
+
+export function isIndexableTag(tag: { slug: string; count: number }): boolean {
+  if (!tag || !tag.slug) return false;
+  if (tag.count < MIN_INDEXABLE_TAG_COUNT) return false;
+  if (isSourceNameTag(tag.slug)) return false;
+  return true;
+}
+
+export function decodeBasicHtmlEntities(raw: string): string {
+  return String(raw || '')
+    .replace(/&#0*39;|&apos;/gi, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>');
+}
+
+export function cleanWallpaperTitle(raw: string): string {
+  let t = decodeBasicHtmlEntities(raw).replace(/\s+/g, ' ').trim();
+  // Remove duplicated/noisy leading scraper labels only when real subject follows
+  const strippedLead = t.replace(/^(?:desktop|phone|mobile)\s+(?:4k|8k|hd|uhd)\s+/i, '').trim();
+  if (strippedLead.length >= 6) t = strippedLead;
+  // Strip trailing truncation markers from scraped titles (keeps legitimate internal ellipses like "Metallica...And")
+  t = t.replace(/(?:\s*[-–—|:]\s*)?(?:\.{2,}|…)\s*$/, '').trim();
+  t = t.replace(/\s*[-–—|:]\s*$/, '').trim();
+  // Strip duplicate "(4K UHD Wallpaper)" / "4K UHD Wallpaper" suffixes
+  t = t.replace(/\s*\(\s*4k\s*(?:uhd)?\s*wallpaper\s*\)\s*$/i, '').trim();
+  return t || 'Untitled Wallpaper';
+}
+
+export function buildWallpaperSeoDescription(
+  wp: Wallpaper,
+  width: string,
+  height: string
+): string {
+  const title = cleanWallpaperTitle(wp.title);
+  const wNum = parseInt(width, 10) || 3840;
+  const hNum = parseInt(height, 10) || 2160;
+  const orientation = hNum > wNum ? 'portrait' : wNum > hNum * 2 ? 'ultrawide' : 'landscape';
+  const ratio = wp.aspectRatio || (orientation === 'portrait' ? '9:16' : '16:9');
+  const screenSet = new Set(wp.screenTypes || []);
+  const bestScreens: string[] = [];
+  if (orientation === 'portrait' || screenSet.has('phone-iphone') || screenSet.has('mobile') || screenSet.has('phone')) {
+    bestScreens.push('phones (iPhone & Android)');
+  }
+  if (screenSet.has('ultrawide') || screenSet.has('dual-monitor') || orientation === 'ultrawide') {
+    bestScreens.push('ultrawide & dual-monitor setups');
+  }
+  if (orientation !== 'portrait' || screenSet.has('desktop-4k') || screenSet.has('laptop')) {
+    bestScreens.push('desktop & laptop displays');
+  }
+  const screenText = bestScreens.length > 0 ? bestScreens.slice(0, 2).join(' and ') : 'desktop and mobile screens';
+
+  const specificTags = (wp.tags || [])
+    .map((t) => t.trim())
+    .filter((t) => {
+      const s = slugifyTag(t);
+      return s && !isSourceNameTag(s) && !['4k', '8k', 'hd', 'uhd', 'ultra-hd', 'desktop', 'phone', 'mobile', 'vertical', 'horizontal', '9-16', '16-9', 'wallpaper', 'wallpapers', 'curated', 'showcase'].includes(s);
+    })
+    .slice(0, 3);
+
+  const palette = wp.colorName
+    ? `${wp.colorName}${wp.colorHex ? ` (${wp.colorHex})` : ''}`
+    : wp.colorHex || '';
+  const categoryLabel = wp.category || 'Wallpaper';
+  const tagClause = specificTags.length > 0 ? ` featuring ${specificTags.join(', ')}` : '';
+  const paletteClause = palette ? ` in a ${palette} palette` : '';
+
+  return `${title} is a ${width}×${height} (${ratio} ${orientation}) ${categoryLabel.toLowerCase()} wallpaper${tagClause}${paletteClause}. Sized for ${screenText} and free to download without watermarks.`;
+}
+
 export function getWallpaperBySlug(slug: string): Wallpaper | undefined {
   if (!slug) return undefined;
   return wallpaperBySlugMap.get(slug);

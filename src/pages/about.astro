@@ -1,0 +1,51 @@
+---
+export const prerender = true;
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout
+  title="About WALPIX 4K — Curation, Licensing & Standards"
+  description="Learn how WALPIX 4K curates desktop, ultrawide, and mobile wallpapers, our personal-use licensing policy, and how to submit attribution or DMCA requests."
+>
+  <Header />
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="glass-panel rounded-3xl p-8 sm:p-12 border border-white/10 space-y-6 prose prose-invert max-w-none">
+      <div class="border-b border-white/10 pb-4">
+        <h1 class="text-3xl font-display font-black text-white">About WALPIX 4K</h1>
+        <p class="text-xs text-gray-500 mt-1">Display-focused wallpaper discovery, calibration guides, and free browser tools</p>
+      </div>
+
+      <section class="space-y-4 text-sm text-gray-300 leading-relaxed">
+        <p>
+          WALPIX 4K organizes high-resolution desktop, ultrawide, and mobile wallpapers by real dimensions, aspect ratio, color palette, and subject hub. Every listing includes native resolution metadata and free browser-based cropping and mockup tools with zero watermarks.
+        </p>
+
+        <h2 class="text-lg font-bold text-white">Licensing &amp; Permitted Use</h2>
+        <p>
+          Wallpapers featured on WALPIX 4K are offered free of charge for <strong>personal, non-commercial use</strong> (desktop backgrounds, phone lock screens, and tablet displays). Commercial redistribution, reselling, or bundling as stock packs is not permitted without explicit permission from the original rights holder.
+        </p>
+        <p>
+          For full licensing terms, review our <a href="/terms" class="text-walpix-lime hover:underline">Terms of Service &amp; Licensing</a>.
+        </p>
+
+        <h2 class="text-lg font-bold text-white">Copyright &amp; Attribution</h2>
+        <p>
+          We respect original artists, photographers, and studios. If you own rights to an image and would like attribution updated or content removed promptly, please submit a notice via our <a href="/dmca" class="text-walpix-lime hover:underline">DMCA Copyright Policy</a> or reach out through <a href="/contact" class="text-walpix-lime hover:underline">Contact Support</a>.
+        </p>
+
+        <h2 class="text-lg font-bold text-white">Explore WALPIX</h2>
+        <ul class="list-disc pl-5 space-y-1 text-gray-400">
+          <li><a href="/categories" class="text-walpix-lime hover:underline">Browse Category Hubs</a></li>
+          <li><a href="/collections" class="text-walpix-lime hover:underline">Curated Wallpaper Packs</a></li>
+          <li><a href="/tools" class="text-walpix-lime hover:underline">Free Cropper, Mockup &amp; Avatar Tools</a></li>
+          <li><a href="/blog" class="text-walpix-lime hover:underline">Display &amp; Wallpaper Guides</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>

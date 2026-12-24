@@ -65,8 +65,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return response;
   }
 
-  // Dynamic Blog & dynamic main sitemap routes: never edge-cache so API publishes/deletes reflect immediately (0s stale)
-  if (cleanPath === '/blog' || cleanPath.startsWith('/blog/') || cleanPath === '/sitemap-main.xml') {
+  // Dynamic Blog & dynamic sitemap index/main routes: never edge-cache so API publishes/deletes reflect immediately (0s stale)
+  if (
+    cleanPath === '/blog' ||
+    cleanPath.startsWith('/blog/') ||
+    cleanPath === '/sitemap-main.xml' ||
+    cleanPath === '/sitemap.xml' ||
+    cleanPath === '/sitemap-index.xml'
+  ) {
     response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     response.headers.set('Cloudflare-CDN-Cache-Control', 'no-store');
     response.headers.set('CDN-Cache-Control', 'no-store');

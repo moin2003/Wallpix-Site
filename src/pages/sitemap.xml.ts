@@ -1,16 +1,33 @@
-export const prerender = true;
+export const prerender = false;
 import type { APIRoute } from 'astro';
+import { getAllMergedBlogPosts } from '../utils/blogStore';
+import { wallpapers, resolveCategorySlug, CATALOG_LASTMOD } from '../data/wallpapers';
 
-export const GET: APIRoute = async () => {
+const LEGAL_LASTMOD = '2026-12-24';
+
+export const GET: APIRoute = async ({ locals }) => {
   const siteUrl = 'https://www.walpix.site';
-  const currentDate = new Date().toISOString().split('T')[0];
+  const blogPosts = await getAllMergedBlogPosts(locals);
+  const latestBlogDate = blogPosts.reduce((max, p) => {
+    const d = p.updatedDate || p.publishDate || '';
+    return d > max ? d : max;
+  }, LEGAL_LASTMOD);
+
+  const categoryBuckets = Array.from(
+    new Set(wallpapers.map((wp) => resolveCategorySlug(wp.category)))
+  ).sort();
 
   const sitemaps = [
-    '/sitemap-main.xml',
-    '/sitemap-categories.xml',
-    '/sitemap-screens.xml',
-    '/sitemap-tags.xml',
-    '/sitemap-wallpapers.xml',
+    { loc: '/sitemap-main.xml', lastmod: latestBlogDate },
+    { loc: '/sitemap-categories.xml', lastmod: CATALOG_LASTMOD },
+    { loc: '/sitemap-screens.xml', lastmod: CATALOG_LASTMOD },
+    { loc: '/sitemap-tags.xml', lastmod: CATALOG_LASTMOD },
+    { loc: '/sitemap-images.xml', lastmod: CATALOG_LASTMOD },
+    { loc: '/sitemap-wallpapers-priority.xml', lastmod: CATALOG_LASTMOD },
+    ...categoryBuckets.map((cat) => ({
+      loc: `/sitemap-wallpapers-${cat}.xml`,
+      lastmod: CATALOG_LASTMOD,
+    })),
   ];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -18,8 +35,8 @@ export const GET: APIRoute = async () => {
 ${sitemaps
   .map(
     (sm) => `  <sitemap>
-    <loc>${siteUrl}${sm}</loc>
-    <lastmod>${currentDate}</lastmod>
+    <loc>${siteUrl}${sm.loc}</loc>
+    <lastmod>${sm.lastmod}</lastmod>
   </sitemap>`
   )
   .join('\n')}
@@ -28,7 +45,7 @@ ${sitemaps
   return new Response(xml, {
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': 'no-store, max-age=0, must-revalidate',
     },
   });
 };

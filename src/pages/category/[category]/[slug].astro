@@ -9,7 +9,7 @@ import CollageCollectionCard from '../../../components/CollageCollectionCard.ast
 import Footer from '../../../components/Footer.astro';
 import { ADSENSE_CONFIG } from '../../../config/adsense';
 import { MAIN_CATEGORIES } from '../../../data/taxonomy';
-import { getAllTags, getWallpapersByTag, getWallpapersByCategory, slugifyTag, wallpapers, getLiveSubTopicCount } from '../../../data/wallpapers';
+import { getAllTags, getWallpapersByTag, getWallpapersByCategory, slugifyTag, wallpapers, getLiveSubTopicCount, isIndexableTag, isSourceNameTag } from '../../../data/wallpapers';
 import { getOptimizedThumbUrl } from '../../../utils/imageOptimizer';
 
 interface Props {
@@ -164,14 +164,28 @@ const schema = {
     })),
   },
 };
+const subHubIndexable = isIndexableTag({ slug: subTopic.slug, count: directMatches.length });
+const subHubRobots = subHubIndexable
+  ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+  : 'noindex, follow';
+const subHubRatioCount = directMatches.reduce((acc: Record<string, number>, wp) => {
+  const r = wp.aspectRatio || '16:9';
+  acc[r] = (acc[r] || 0) + 1;
+  return acc;
+}, {});
+const topRatio = Object.entries(subHubRatioCount).sort((a, b) => b[1] - a[1])[0]?.[0] || '16:9';
+const subHubIntro = directMatches.length > 0
+  ? `${directMatches.length} ${subTopic.name} wallpapers in the ${categoryInfo.name} hub, led by ${topRatio} framing. Browse sibling ${categoryInfo.name} collections below or open any image for native dimensions and free cropping.`
+  : `Curated ${subTopic.name} highlights inside ${categoryInfo.name}. Explore related ${categoryInfo.name} hubs below for full multi-resolution collections.`;
 ---
 
 <Layout
-  title={pageTitle}
-  description={metaDescription}
+  title={`${subTopic.name} Wallpapers — ${categoryInfo.name}`}
+  description={subHubIntro}
   image={heroImage}
   schema={schema}
-  canonical={`https://www.walpix.site/tag/${subTopic.slug}`}
+  canonical={`https://www.walpix.site/category/${categoryInfo.slug}/${subTopic.slug}`}
+  robots={subHubRobots}
 >
   <!-- Global Navigation Header -->
   <Header />
@@ -215,7 +229,7 @@ const schema = {
           </div>
 
           <p class="text-[11px] sm:text-sm text-gray-400 max-w-3xl leading-relaxed line-clamp-2 sm:line-clamp-none">
-            <span class="text-gray-300 font-semibold">Editor's note:</span> Handpicked ultra HD lossless 4K backgrounds and mobile wallpapers for {subTopic.name}. Free instant download with zero watermarks.
+            {subHubIntro}
           </p>
         </div>
 

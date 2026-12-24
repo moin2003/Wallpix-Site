@@ -403,6 +403,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       [
         publishedUrl,
         'https://www.walpix.site/blog',
+        'https://www.walpix.site/sitemap-main.xml',
         'https://www.walpix.site/sitemap.xml',
       ],
       locals

@@ -43,7 +43,7 @@ jobs:
               URLS="$URLS https://www.walpix.site/blog/$slug"
             done < <(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'content/blog/*.md')
             if [ -n "$URLS" ]; then
-              node scripts/ping-search-engines.mjs --urls $URLS https://www.walpix.site/blog https://www.walpix.site/sitemap.xml
+              node scripts/ping-search-engines.mjs --urls $URLS https://www.walpix.site/blog https://www.walpix.site/sitemap-main.xml https://www.walpix.site/sitemap.xml
             else
               echo "No new/modified publishable blog markdown files detected."
             fi

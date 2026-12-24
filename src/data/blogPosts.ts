@@ -3,6 +3,7 @@ export interface BlogPost {
   title: string;
   excerpt: string;
   publishDate: string;
+  updatedDate?: string;
   readTime: string;
   author: {
     name: string;

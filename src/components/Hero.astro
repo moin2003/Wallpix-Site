@@ -165,17 +165,30 @@ const mobileSlides = [
             {slide.eyebrow}
           </p>
 
-          <!-- Headline with 3-line clean typography matching mobile -->
-          <h1 class="desktop-hero-headline my-1 sm:my-2">
-            <span class="desktop-title-top">{slide.titleLine1}</span> <br />
-            <span
-              class="desktop-hero-highlight transition-colors duration-500 inline-block"
-              style={`color: ${slide.highlightColor}; filter: drop-shadow(0 0 24px ${slide.highlightGlow});`}
-            >
-              <span class="desktop-highlight-text inline-block">{slide.titleHighlight}</span>
-            </span> <br />
-            <span class="desktop-title-bottom">{slide.titleLine3}</span>
-          </h1>
+          <!-- Headline with 3-line clean typography matching mobile (single semantic H1 on slide 0 only) -->
+          {idx === 0 ? (
+            <h1 class="desktop-hero-headline my-1 sm:my-2">
+              <span class="desktop-title-top">{slide.titleLine1}</span> <br />
+              <span
+                class="desktop-hero-highlight transition-colors duration-500 inline-block"
+                style={`color: ${slide.highlightColor}; filter: drop-shadow(0 0 24px ${slide.highlightGlow});`}
+              >
+                <span class="desktop-highlight-text inline-block">{slide.titleHighlight}</span>
+              </span> <br />
+              <span class="desktop-title-bottom">{slide.titleLine3}</span>
+            </h1>
+          ) : (
+            <div class="desktop-hero-headline my-1 sm:my-2" role="heading" aria-level="2">
+              <span class="desktop-title-top">{slide.titleLine1}</span> <br />
+              <span
+                class="desktop-hero-highlight transition-colors duration-500 inline-block"
+                style={`color: ${slide.highlightColor}; filter: drop-shadow(0 0 24px ${slide.highlightGlow});`}
+              >
+                <span class="desktop-highlight-text inline-block">{slide.titleHighlight}</span>
+              </span> <br />
+              <span class="desktop-title-bottom">{slide.titleLine3}</span>
+            </div>
+          )}
 
           <!-- Subtitle -->
           <p class="desktop-hero-subtitle text-white/80 text-sm sm:text-base lg:text-lg font-medium leading-relaxed max-w-[660px] pt-1">
@@ -201,8 +214,8 @@ const mobileSlides = [
             {slide.eyebrow}
           </p>
 
-          <!-- Huge Headline -->
-          <h1 class="hero-headline text-[30px] font-extrabold tracking-[-0.04em] leading-[1.12] text-white my-1">
+          <!-- Huge Headline (visual match, non-H1 to preserve single H1 per page) -->
+          <div class="hero-headline text-[30px] font-extrabold tracking-[-0.04em] leading-[1.12] text-white my-1" role="heading" aria-level="2">
             <span class="hero-title-top">{slide.titleLine1}</span> <br />
             <span
               class={`hero-title-highlight slide-highlight-${slide.slideKey} transition-colors duration-500`}
@@ -211,7 +224,7 @@ const mobileSlides = [
               <span class="hero-highlight-text inline-block">{slide.titleHighlight}</span>
             </span> <br />
             <span class="hero-title-bottom">{slide.titleLine3}</span>
-          </h1>
+          </div>
 
           <!-- Subtitle -->
           <p class="hero-subtitle text-white/80 text-[11px] font-medium leading-relaxed pt-1">

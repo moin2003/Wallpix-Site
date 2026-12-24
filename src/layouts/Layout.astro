@@ -15,6 +15,8 @@ interface Props {
   schema?: any;
   preloadImage?: string;
   canonical?: string;
+  robots?: string;
+  includeCanonical?: boolean;
 }
 
 const {
@@ -28,10 +30,15 @@ const {
   schema,
   preloadImage,
   canonical,
+  robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+  includeCanonical = true,
 } = Astro.props;
 
 const gscVerification = import.meta.env.PUBLIC_GSC_VERIFICATION || '';
+const bingVerification = import.meta.env.PUBLIC_BING_VERIFICATION || '';
+const yandexVerification = import.meta.env.PUBLIC_YANDEX_VERIFICATION || '';
 const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID || 'G-0QNLV7CXFE';
+const fullTitle = /walpix/i.test(title) ? title : `${title} | WALPIX 4K Wallpapers`;
 
 const rawPathname = Astro.url.pathname.replace(/\/index\.html$/i, '').replace(/\.html$/i, '');
 const cleanPathname = rawPathname.length > 1 ? rawPathname.replace(/\/+$/, '') : '/';
@@ -98,13 +105,13 @@ const activeSchema = schema || defaultWebsiteSchema;
     <meta name="theme-color" content="#030405" />
     
     <!-- Primary Meta -->
-    <title>{title} | WALPIX 4K Wallpapers</title>
-    <meta name="title" content={`${title} | WALPIX 4K Wallpapers`} />
+    <title>{fullTitle}</title>
+    <meta name="title" content={fullTitle} />
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalURL} />
+    {includeCanonical && <link rel="canonical" href={canonicalURL} />}
     <!-- Google Discover & Large Image Search Preview Directives -->
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="robots" content={robots} />
+    <meta name="googlebot" content={robots} />
     <meta name="theme-color" content="#030405" />
 
     <!-- Google Search Console Verification Slot -->
@@ -112,6 +119,12 @@ const activeSchema = schema || defaultWebsiteSchema;
     <meta name="google-site-verification" content="96c1c66facfd06df" />
     {gscVerification && (
       <meta name="google-site-verification" content={gscVerification} />
+    )}
+    {bingVerification && (
+      <meta name="msvalidate.01" content={bingVerification} />
+    )}
+    {yandexVerification && (
+      <meta name="yandex-verification" content={yandexVerification} />
     )}
 
     <!-- Pinterest Domain Verification -->
@@ -121,14 +134,14 @@ const activeSchema = schema || defaultWebsiteSchema;
     <meta property="og:site_name" content="WALPIX 4K" />
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonicalURL} />
-    <meta property="og:title" content={`${title} | WALPIX 4K Wallpapers`} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={socialImageUrl} />
     <meta property="og:image:secure_url" content={socialImageUrl} />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content={imageWidth || "1200"} />
     <meta property="og:image:height" content={imageHeight || "630"} />
-    <meta property="og:image:alt" content={imageAlt || `${title} | WALPIX 4K Wallpapers`} />
+    <meta property="og:image:alt" content={imageAlt || fullTitle} />
 
     <!-- Pinterest Rich Pin Metadata -->
     <meta name="pinterest:image" content={socialImageUrl} />
@@ -140,10 +153,10 @@ const activeSchema = schema || defaultWebsiteSchema;
     <meta name="twitter:site" content="@thewallpix" />
     <meta name="twitter:creator" content="@thewallpix" />
     <meta name="twitter:url" content={canonicalURL} />
-    <meta name="twitter:title" content={`${title} | WALPIX 4K Wallpapers`} />
+    <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImageUrl} />
-    <meta name="twitter:image:alt" content={imageAlt || `${title} | WALPIX 4K Wallpapers`} />
+    <meta name="twitter:image:alt" content={imageAlt || fullTitle} />
 
     <!-- LCP Image Preload for 0ms Discovery Delay -->
     {preloadImage && (
