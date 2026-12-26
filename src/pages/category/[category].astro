@@ -40,7 +40,7 @@ const categoryInfo = (Astro.props as any).categoryInfo || CATEGORIES.find(c => c
 
 // Category descriptions
 const categoryDescriptions: Record<string, string> = {
-  'all': 'Explore our complete catalog of 50,000+ ultra-high definition 4K and AMOLED wallpapers for desktop and mobile.',
+  'all': `Explore our complete catalog of ${wallpapers.length.toLocaleString()} ultra-high definition 4K and AMOLED wallpapers for desktop and mobile.`,
   '4k-ultra-hd': 'Native 3840×2160 ultra-sharp backgrounds engineered for 4K monitors, Retina displays, and high-DPI setups.',
   'hd-wallpapers': 'Crisp 1080p, 2K, and 4K high-definition wallpapers curated for computer monitors, laptops, and mobile screens.',
   'movies': 'Cinematic 4K wallpapers featuring iconic movie franchises, Hollywood legends, Marvel, DC, Star Wars, and Oscar masterpieces.',
@@ -234,6 +234,29 @@ const subTopicsList = taxonomyCat?.subTopics || [];
 
     <!-- Bottom AdSense Banner -->
     <AdSenseLeaderboard className="py-6" variant="bottom" />
+
+    <!-- Category FAQ -->
+    <section class="relative z-10 w-full px-4 sm:px-8 lg:px-12 pb-6">
+      <div class="rounded-2xl bg-[#070a0f]/90 border border-white/[0.10] p-5 sm:p-8 space-y-4">
+        <h2 class="text-lg sm:text-2xl font-bold text-white tracking-tight">
+          {categoryInfo.name} wallpaper FAQ
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+            <h3 class="text-sm font-bold text-white leading-snug">How many {categoryInfo.name} wallpapers are in this hub?</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">This {categoryInfo.name} hub organizes {filteredWallpapers.length || displayWallpapers.length} wallpapers across desktop 16:9, ultrawide, and vertical phone formats.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+            <h3 class="text-sm font-bold text-white leading-snug">Can I resize a {categoryInfo.name} wallpaper for my screen?</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Yes. Open any wallpaper and use the built-in cropper or resizer to match 4K, 1440p, 1080p, iPhone, or Android aspect ratios.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+            <h3 class="text-sm font-bold text-white leading-snug">Are these {categoryInfo.name} wallpapers free to download?</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Yes. Every image downloads free for personal use with no account and no watermark.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Centered Luxury Color Explorer Module -->
     <div class="py-4">

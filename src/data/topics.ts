@@ -35,7 +35,7 @@ export const TOPIC_HUBS: TopicHub[] = [
     title: '4K Ultra HD Wallpapers (3840×2160 Free Download)',
     headline: 'Native 3840×2160 Ultra HD 4K Wallpapers & Backgrounds',
     badge: '3840×2160 4K',
-    count: '50,000+',
+    count: '16,097',
     cover: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1000&q=85',
     description: 'Download razor-sharp 4K Ultra HD wallpapers for desktop, Windows 11, Mac, and 4K displays with 100% lossless clarity and zero watermarks.',
     tags: ['4k', 'ultra-hd', 'desktop', 'uhd', '3840x2160'],

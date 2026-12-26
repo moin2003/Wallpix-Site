@@ -6,7 +6,7 @@ import {
   CATALOG_LASTMOD,
   MIN_INDEXABLE_TAG_COUNT,
   getLiveSubTopicCount,
-  isIndexableTag,
+  getIndexableTagSlugs,
   isSourceNameTag,
 } from '../data/wallpapers';
 import { MAIN_CATEGORIES } from '../data/taxonomy';
@@ -14,6 +14,7 @@ import { MAIN_CATEGORIES } from '../data/taxonomy';
 export const GET: APIRoute = async () => {
   const siteUrl = 'https://www.walpix.site';
   const categorySlugSet = new Set(CATEGORIES.map((c) => c.slug));
+  const allowedTopTags = getIndexableTagSlugs();
 
   // Exclude slugs already promoted as /category/{cat}/{sub} hub pages in sitemap-categories.xml
   const promotedSubHubSlugs = new Set<string>();
@@ -28,7 +29,7 @@ export const GET: APIRoute = async () => {
 
   const indexableTags = getAllTags().filter(
     (t) =>
-      isIndexableTag(t) &&
+      allowedTopTags.has(t.slug) &&
       !categorySlugSet.has(t.slug) &&
       !promotedSubHubSlugs.has(t.slug)
   );

@@ -1,6 +1,6 @@
 ---
 import AdCard from './AdCard.astro';
-import { getOptimizedThumbUrl } from '../utils/imageOptimizer';
+import { getOptimizedThumbUrl, getThumbSrcSet } from '../utils/imageOptimizer';
 import { getLiveSubTopicCount } from '../data/wallpapers';
 
 interface SubFolderItem {
@@ -686,6 +686,8 @@ const displayedFolders = folderList.slice(0, MAX_DISPLAY_FOLDERS);
               <!-- Full-Bleed Image with High-DPI Retina Preview -->
               <img
                 src={getOptimizedThumbUrl(folder.thumb, 480, 80)}
+                srcset={getThumbSrcSet(folder.thumb)}
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
                 alt={`${folder.name} 4K Wallpapers Collection`}
                 width="480"
                 height="270"

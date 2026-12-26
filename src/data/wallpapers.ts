@@ -329,8 +329,16 @@ for (let i = 0; i < wallpapers.length; i++) {
   wallpaperIndexBySlugMap.set(w.slug, i);
 }
 
-export const CATALOG_LASTMOD = '2026-11-01';
-export const MIN_INDEXABLE_TAG_COUNT = 20;
+export const CATALOG_LASTMOD = '2026-12-26';
+export const MIN_INDEXABLE_TAG_COUNT = 15;
+export const MAX_INDEXABLE_TAG_HUBS = 250;
+export const GENERIC_NOINDEX_TAGS = new Set([
+  '4k', '8k', 'hd', 'uhd', 'ultra-hd', 'fhd', 'qhd', '2k', '1080p', '2160p',
+  'desktop', 'phone', 'mobile', 'vertical', 'horizontal', '9-16', '16-9',
+  'wallpaper', 'wallpapers', 'background', 'backgrounds', 'image', 'images',
+  'photo', 'photos', 'curated', 'showcase', 'free', 'download', 'lossless',
+  'curated-phone', 'iphone', 'samsung', 'android',
+]);
 export const SOURCE_NAME_TAGS = new Set([
   'wallpapercat',
   'forfun',
@@ -357,7 +365,26 @@ export function isIndexableTag(tag: { slug: string; count: number }): boolean {
   if (!tag || !tag.slug) return false;
   if (tag.count < MIN_INDEXABLE_TAG_COUNT) return false;
   if (isSourceNameTag(tag.slug)) return false;
+  if (GENERIC_NOINDEX_TAGS.has(slugifyTag(tag.slug))) return false;
   return true;
+}
+
+let cachedTopIndexableTagSlugs: Set<string> | null = null;
+export function getIndexableTagSlugs(): Set<string> {
+  if (cachedTopIndexableTagSlugs) return cachedTopIndexableTagSlugs;
+  const catSlugs = new Set(CATEGORIES.map((c) => c.slug));
+  const top = getAllTags()
+    .filter((t) => isIndexableTag(t) && !catSlugs.has(t.slug))
+    .slice(0, MAX_INDEXABLE_TAG_HUBS);
+  cachedTopIndexableTagSlugs = new Set(top.map((t) => t.slug));
+  return cachedTopIndexableTagSlugs;
+}
+
+export function isTagHubIndexable(slug: string, liveCount: number): boolean {
+  const norm = slugifyTag(slug);
+  if (liveCount < MIN_INDEXABLE_TAG_COUNT) return false;
+  if (isSourceNameTag(norm) || GENERIC_NOINDEX_TAGS.has(norm)) return false;
+  return getIndexableTagSlugs().has(norm);
 }
 
 export function decodeBasicHtmlEntities(raw: string): string {
@@ -417,10 +444,10 @@ export function buildWallpaperSeoDescription(
     ? `${wp.colorName}${wp.colorHex ? ` (${wp.colorHex})` : ''}`
     : wp.colorHex || '';
   const categoryLabel = wp.category || 'Wallpaper';
-  const tagClause = specificTags.length > 0 ? ` featuring ${specificTags.join(', ')}` : '';
-  const paletteClause = palette ? ` in a ${palette} palette` : '';
+  const tagClause = specificTags.length > 0 ? ` tagged with ${specificTags.join(', ')}` : '';
+  const paletteClause = palette ? ` Its dominant color mood sits in ${palette}.` : '';
 
-  return `${title} is a ${width}×${height} (${ratio} ${orientation}) ${categoryLabel.toLowerCase()} wallpaper${tagClause}${paletteClause}. Sized for ${screenText} and free to download without watermarks.`;
+  return `${title} is a ${width}×${height} (${ratio} ${orientation}) ${categoryLabel.toLowerCase()} wallpaper${tagClause}.${paletteClause} Framed cleanly for ${screenText}, it belongs to the ${categoryLabel} collection and downloads free without watermarks or sign-up.`;
 }
 
 export function getWallpaperBySlug(slug: string): Wallpaper | undefined {

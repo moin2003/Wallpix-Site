@@ -8,6 +8,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const withoutHtml = pathname.replace(/\/index\.html$/i, '').replace(/\.html$/i, '');
   const cleanPath = withoutHtml.length > 1 ? withoutHtml.replace(/\/+$/, '') : '/';
 
+  // 0a. Canonical non-trailing-slash 301 redirect for all SSR page routes (fixes /blog/.../ 404 → 301)
+  if (
+    pathname.length > 1 &&
+    pathname.endsWith('/') &&
+    !pathname.startsWith('/api/') &&
+    !pathname.startsWith('/_astro/') &&
+    !/\.[a-z0-9]+$/i.test(cleanPath)
+  ) {
+    return context.redirect(`${cleanPath}${context.url.search}`, 301);
+  }
+
   // 0. SEO 301 Redirects for legacy/broken/duplicate routes
   if (cleanPath === '/tool/resizer') {
     return context.redirect(`/tool/cropper${context.url.search}`, 301);

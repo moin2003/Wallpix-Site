@@ -29,6 +29,7 @@ export const GET: APIRoute = async ({ locals }) => {
     { url: '/tool/splitter', lastmod: CATALOG_LASTMOD },
     { url: '/tool/mockup', lastmod: CATALOG_LASTMOD },
     { url: '/about', lastmod: LEGAL_LASTMOD },
+    { url: '/license', lastmod: '2026-12-26' },
     { url: '/privacy', lastmod: '2026-10-04' },
     { url: '/terms', lastmod: '2026-10-04' },
     { url: '/dmca', lastmod: '2026-10-04' },

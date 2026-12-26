@@ -11,61 +11,58 @@ function escapeXml(str: string): string {
     .replace(/'/g, '&apos;');
 }
 
-function isOwnDomainImage(url: string): boolean {
-  if (!url) return false;
-  if (url.startsWith('/')) return true;
-  try {
-    const host = new URL(url).hostname.toLowerCase();
-    return host === 'www.walpix.site' || host === 'walpix.site' || host === 'cdn.walpix.site' || host === 'img.walpix.site';
-  } catch {
-    return false;
-  }
-}
-
 export const GET: APIRoute = async () => {
   const siteUrl = 'https://www.walpix.site';
 
-  // Core own-domain visual assets hosted directly on www.walpix.site
   const coreAssets = [
     {
       page: '/',
-      image: `${siteUrl}/images/hero-astronaut-master.webp`,
-      title: 'WALPIX 4K Ultra HD Wallpaper Showcase',
-      caption: 'Curated 4K Ultra HD wallpaper gallery for desktop and mobile displays',
-    },
-    {
-      page: '/',
-      image: `${siteUrl}/images/walpix-og-1200x630.jpg`,
-      title: 'WALPIX 4K Wallpapers Brand Banner',
-      caption: 'WALPIX 4K free desktop, ultrawide, and mobile wallpaper collection',
+      images: [
+        {
+          loc: `${siteUrl}/images/hero-astronaut-master.webp`,
+          title: 'WALPIX 4K Ultra HD Wallpaper Showcase',
+        },
+        {
+          loc: `${siteUrl}/images/walpix-og-1200x630.jpg`,
+          title: 'WALPIX 4K Wallpapers Brand Banner',
+        },
+      ],
     },
     {
       page: '/tool/mockup',
-      image: `${siteUrl}/images/s24-ultra-mockup.webp`,
-      title: 'WALPIX Live Phone Wallpaper Mockup Preview',
-      caption: 'Preview 4K vertical wallpapers directly on smartphone display frames',
+      images: [
+        {
+          loc: `${siteUrl}/images/s24-ultra-mockup.webp`,
+          title: 'WALPIX Live Phone Wallpaper Mockup Preview',
+        },
+      ],
     },
   ];
-
-  // Any wallpaper already migrated to own-domain hosting is included automatically
-  const selfHostedWallpapers = wallpapers.filter((wp) => isOwnDomainImage(wp.sourceCdn));
 
   const entries: string[] = [];
 
   for (const a of coreAssets) {
+    const imgXml = a.images
+      .map(
+        (img) => `    <image:image>
+      <image:loc>${escapeXml(img.loc)}</image:loc>
+      <image:title>${escapeXml(img.title)}</image:title>
+    </image:image>`
+      )
+      .join('\n');
     entries.push(`  <url>
     <loc>${siteUrl}${a.page}</loc>
     <lastmod>${CATALOG_LASTMOD}</lastmod>
-    <image:image>
-      <image:loc>${escapeXml(a.image)}</image:loc>
-      <image:title>${escapeXml(a.title)}</image:title>
-      <image:caption>${escapeXml(a.caption)}</image:caption>
-    </image:image>
+${imgXml}
   </url>`);
   }
 
-  for (const wp of selfHostedWallpapers) {
-    const imgUrl = wp.sourceCdn.startsWith('http') ? wp.sourceCdn : `${siteUrl}${wp.sourceCdn}`;
+  // Include every wallpaper page with the exact image URL rendered in its page <img>
+  for (const wp of wallpapers) {
+    if (!wp.sourceCdn || !wp.slug) continue;
+    const imgUrl = wp.sourceCdn.startsWith('http')
+      ? wp.sourceCdn
+      : `${siteUrl}${wp.sourceCdn}`;
     const cleanTitle = cleanWallpaperTitle(wp.title);
     entries.push(`  <url>
     <loc>${siteUrl}/wallpapers/${wp.slug}</loc>

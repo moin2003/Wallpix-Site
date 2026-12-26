@@ -85,3 +85,47 @@ export function getOptimizedThumbUrl(
 
   return rawUrl;
 }
+
+/**
+ * Generates responsive srcset candidates using ONLY verified CDN variants.
+ * Full-resolution source URLs remain untouched for detail-page previews and downloads.
+ */
+export function getThumbSrcSet(rawUrl: string | undefined | null): string | undefined {
+  if (!rawUrl || !rawUrl.startsWith('http')) return undefined;
+  if (rawUrl.includes('images.unsplash.com')) {
+    try {
+      const makeUrl = (w: number) => {
+        const u = new URL(rawUrl);
+        u.searchParams.set('w', String(w));
+        u.searchParams.set('q', '82');
+        u.searchParams.set('auto', 'format');
+        u.searchParams.set('fit', 'crop');
+        u.searchParams.set('fm', 'webp');
+        return `${u.toString()} ${w}w`;
+      };
+      return `${makeUrl(480)}, ${makeUrl(800)}, ${makeUrl(1200)}`;
+    } catch {
+      return undefined;
+    }
+  }
+  if (rawUrl.includes('w.wallhaven.cc/full/')) {
+    const parts = rawUrl.split('/');
+    const sub = parts[parts.length - 2];
+    const id = parts[parts.length - 1].replace(/^wallhaven-/, '').split('.')[0];
+    return `https://th.wallhaven.cc/small/${sub}/${id}.jpg 300w, https://th.wallhaven.cc/lg/${sub}/${id}.jpg 1280w`;
+  }
+  if (rawUrl.includes('wallpapercat.com/w/full/')) {
+    const isVertical =
+      /(mobile|phone|iphone|samsung|vertical)/i.test(rawUrl) ||
+      /(5828021|5828027|5827973|5828001|5827784|5827936|5828105|5828096|5828338|5828115)\.jpg/.test(rawUrl);
+    if (isVertical) {
+      return `${rawUrl.replace('/w/full/', '/w/middle-vertical-retina/')} 640w, ${rawUrl} 1440w`;
+    }
+    return `${rawUrl.replace('/w/full/', '/w/middle-retina/')} 800w, ${rawUrl} 1920w`;
+  }
+  if (rawUrl.includes('alphacoders.com')) {
+    const cleanUrl = rawUrl.replace(/^https?:\/\//, '');
+    return `https://i0.wp.com/${cleanUrl}?w=480&strip=all 480w, https://i0.wp.com/${cleanUrl}?w=800&strip=all 800w`;
+  }
+  return undefined;
+}

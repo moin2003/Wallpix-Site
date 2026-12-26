@@ -45,8 +45,43 @@ const resInfo = (Astro.props as any).resInfo || ALL_RESOLUTIONS.find((r: any) =>
 const wallpapersList = (Astro.props as any).wallpapersList || wallpapers.slice(0, 18);
 
 const heroImage = wallpapersList[0]?.sourceCdn || '/images/hero-astronaut-master.png';
+const is1366x768 = resInfo.slug === '1366x768';
+const resIntro = is1366x768
+  ? 'Looking for a 1366x768 wallpaper that fits your laptop screen exactly? Every wallpaper pc 1366x768 pick on this page is sized for the standard 1366×768 notebook display, so it fills the screen edge to edge with no stretching, cropping or black bars. Browse dark, anime, gaming, nature and minimalist 1366x768 wallpapers, open any image, and download it free in high quality — no account, no watermark.'
+  : `${resInfo.description} Browse curated ${resInfo.label} wallpaper picks for ${resInfo.deviceInfo} sized to match ${resInfo.width}×${resInfo.height} displays cleanly with no stretching or black bars — free to download with no account and no watermark.`;
+const resFaqs = is1366x768
+  ? [
+      {
+        q: 'What size wallpaper do I need for a 1366x768 laptop?',
+        a: 'A 1366×768 image matches your screen pixel for pixel. Higher-resolution images also work — Windows scales them down — which is why people searching "1366x768 wallpaper 4k" land here: the source art is high quality, and the download fits a 1366×768 screen cleanly.',
+      },
+      {
+        q: 'How do I set a 1366x768 wallpaper on Windows?',
+        a: 'Download the image, right-click it, and choose "Set as desktop background". Because the size already matches your display, choose "Fill" and it will sit edge to edge.',
+      },
+      {
+        q: 'Are these 1366x768 wallpapers free?',
+        a: 'Yes. Every wallpaper on Walpix is free to download with no account, no paywall and no watermark.',
+      },
+    ]
+  : [
+      {
+        q: `What size wallpaper do I need for a ${resInfo.label} screen?`,
+        a: `A ${resInfo.width}×${resInfo.height} image matches a ${resInfo.label} display pixel for pixel. Higher-resolution source art also scales down cleanly for sharper detail on ${resInfo.deviceInfo}.`,
+      },
+      {
+        q: `How do I set a ${resInfo.label} wallpaper without cropping?`,
+        a: `Download the full image, open your display or lock-screen settings, and pick "Fill" or "Fit". Because these ${resInfo.label} wallpaper picks match your ${resInfo.aspectRatio} ratio, framing stays clean edge to edge.`,
+      },
+      {
+        q: `Are these ${resInfo.label} wallpapers free?`,
+        a: 'Yes. Every wallpaper on Walpix is free to download with no account, no paywall and no watermark.',
+      },
+    ];
 const pageTitle = `${resInfo.label} Wallpapers (${resInfo.deviceInfo}) - 4K UHD Free Download`;
-const metaDescription = `Download high quality ${resInfo.label} wallpapers for ${resInfo.deviceInfo}. Pixel-perfect resolution, 100% free with instant canvas cropping and zero watermark.`;
+const metaDescription = is1366x768
+  ? resIntro.slice(0, 160)
+  : `Download high quality ${resInfo.label} wallpapers for ${resInfo.deviceInfo}. Pixel-perfect resolution, 100% free with instant canvas cropping and zero watermark.`;
 
 const mostDownloadedRankings = [...wallpapersList]
   .sort((a, b) => (b.downloads || 0) - (a.downloads || 0))
@@ -122,7 +157,7 @@ const schema = {
           </div>
 
           <p class="text-xs sm:text-sm text-gray-300 max-w-3xl leading-relaxed">
-            {resInfo.description} Handpicked native backgrounds matching exact {resInfo.width}×{resInfo.height} pixel aspect ratios.
+            {resIntro}
           </p>
         </div>
 
@@ -185,7 +220,7 @@ const schema = {
                           </h3>
                         </a>
                         <div class="flex items-center gap-2 text-xs text-gray-400 font-mono mt-1">
-                          <span>↓ {wp.downloads?.toLocaleString() || '18.4K'} downloads</span>
+                          <span>{wp.resolution || resInfo.label}</span>
                           <span>•</span>
                           <span class="text-walpix-lime font-bold">100% Native Resolution</span>
                         </div>
@@ -278,7 +313,7 @@ const schema = {
                       {wp.title}
                     </h4>
                     <span class="text-[11px] font-mono text-walpix-lime font-bold block mt-0.5">
-                      ↓ {wp.downloads?.toLocaleString() || '18.4K'} downloads
+                      {wp.resolution || resInfo.label} • Free
                     </span>
                   </div>
                 </a>
@@ -302,6 +337,23 @@ const schema = {
 
       </div>
     </div>
+
+    <!-- Resolution FAQ Section -->
+    <section class="w-full px-4 sm:px-6 lg:px-10 pb-12 max-w-[1780px] mx-auto">
+      <div class="rounded-2xl bg-[#070a0f]/90 border border-white/[0.10] p-5 sm:p-8 space-y-4">
+        <h2 class="text-lg sm:text-2xl font-bold text-white tracking-tight">
+          {is1366x768 ? '1366x768 wallpaper FAQ' : `${resInfo.label} wallpaper FAQ`}
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+          {resFaqs.map((item) => (
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+              <h3 class="text-sm font-bold text-white leading-snug">{item.q}</h3>
+              <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">{item.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
 
   </main>
 

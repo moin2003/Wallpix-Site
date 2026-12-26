@@ -102,6 +102,29 @@ const schema = {
     <div class="relative z-10 w-full px-4 sm:px-8 lg:px-12 pt-2">
       <WallpaperGrid wallpapers={displayWallpapers} title={`${colorInfo.name} Collection`} />
     </div>
+
+    <!-- Color Palette FAQ -->
+    <section class="relative z-10 w-full px-4 sm:px-8 lg:px-12 pb-12">
+      <div class="rounded-2xl bg-[#070a0f]/90 border border-white/[0.10] p-5 sm:p-8 space-y-4">
+        <h2 class="text-lg sm:text-2xl font-bold text-white tracking-tight">
+          {colorInfo.name} wallpaper FAQ
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+            <h3 class="text-sm font-bold text-white leading-snug">Which hex tones define the {colorInfo.name} palette?</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">This collection pairs {colorInfo.hexPrimary} primary tones with {colorInfo.hexAccent} accents to match cohesive desktop and phone themes.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+            <h3 class="text-sm font-bold text-white leading-snug">Do {colorInfo.name} wallpapers look good on OLED screens?</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Darker {colorInfo.name} picks maintain strong contrast and deep blacks on OLED and AMOLED panels without clipping highlights.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+            <h3 class="text-sm font-bold text-white leading-snug">Are {colorInfo.name} wallpapers free on Walpix?</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Yes. Every image downloads free for personal use with no account and no watermark.</p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <Footer />

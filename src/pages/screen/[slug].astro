@@ -205,6 +205,29 @@ const schema = {
       <AdSenseLeaderboard slotId="screen-bottom-leaderboard" />
     </div>
 
+    <!-- Screen Hub FAQ -->
+    <section class="w-full px-4 sm:px-8 lg:px-12 pb-10">
+      <div class="rounded-2xl bg-[#070a0f]/90 border border-white/[0.10] p-5 sm:p-8 space-y-4">
+        <h2 class="text-lg sm:text-2xl font-bold text-white tracking-tight">
+          {screenInfo.name} FAQ
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+            <h3 class="text-sm font-bold text-white leading-snug">What resolution works best for {screenInfo.name}?</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Target {screenInfo.targetRes} ({screenInfo.aspectRatio}) so your background fills the screen edge to edge without distortion or black bars.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+            <h3 class="text-sm font-bold text-white leading-snug">Can I crop desktop art to fit {screenInfo.name}?</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Yes. Use the Walpix Cropper preset to reframe any high-resolution wallpaper to {screenInfo.aspectRatio} before downloading.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+            <h3 class="text-sm font-bold text-white leading-snug">Are these {screenInfo.name} wallpapers free?</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Yes. Every image downloads free for personal use with no account and no watermark.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Related Search Intent High-CTR Widget -->
     <div class="w-full px-4 sm:px-8 lg:px-12 mb-12">
       <RelatedSearchWidget />

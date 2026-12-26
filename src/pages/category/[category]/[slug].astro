@@ -174,7 +174,10 @@ const subHubRatioCount = directMatches.reduce((acc: Record<string, number>, wp) 
   return acc;
 }, {});
 const topRatio = Object.entries(subHubRatioCount).sort((a, b) => b[1] - a[1])[0]?.[0] || '16:9';
-const subHubIntro = directMatches.length > 0
+const isCallOfDutyHub = categoryInfo.slug === 'gaming' && subTopic.slug === 'call-of-duty';
+const subHubIntro = isCallOfDutyHub
+  ? 'Call of Duty wallpaper picks for desktop and phone — soldiers, emblems and battlefield art from across the series, including 4K Call of Duty wallpaper downloads for PC monitors and vertical versions for phones. Every image is free, with no account and no watermark.'
+  : directMatches.length > 0
   ? `${directMatches.length} ${subTopic.name} wallpapers in the ${categoryInfo.name} hub, led by ${topRatio} framing. Browse sibling ${categoryInfo.name} collections below or open any image for native dimensions and free cropping.`
   : `Curated ${subTopic.name} highlights inside ${categoryInfo.name}. Explore related ${categoryInfo.name} hubs below for full multi-resolution collections.`;
 ---
@@ -407,16 +410,11 @@ const subHubIntro = directMatches.length > 0
                           </h3>
                         </a>
                         <div class="flex items-center gap-2 text-xs text-gray-400 font-mono mt-1">
-                          <span class="flex items-center gap-1">
-                            <svg class="w-3.5 h-3.5 text-walpix-lime" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                            </svg>
-                            {wp.downloads?.toLocaleString() || '18.4K'} downloads
-                          </span>
+                          <span>{wp.resolution || '3840×2160'}</span>
                           <span>•</span>
-                          <span>{wp.views?.toLocaleString() || '45K'} views</span>
+                          <span>{wp.aspectRatio || '16:9'}</span>
                           <span>•</span>
-                          <span class="text-walpix-lime font-bold">100% Free 4K</span>
+                          <span class="text-walpix-lime font-bold">100% Free</span>
                         </div>
                       </div>
 
@@ -534,10 +532,7 @@ const subHubIntro = directMatches.length > 0
                       {wp.title}
                     </h4>
                     <span class="text-[10px] lg:text-[11px] font-mono text-walpix-lime font-bold flex items-center gap-1 mt-0.5">
-                      <svg class="w-3 h-3 text-walpix-lime inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                      </svg>
-                      {wp.downloads?.toLocaleString() || '18.4K'}
+                      {wp.resolution || '3840×2160'} • Free
                     </span>
                   </div>
                 </a>
@@ -651,6 +646,29 @@ const subHubIntro = directMatches.length > 0
             images={col.images}
           />
         ))}
+      </div>
+    </section>
+
+    <!-- Sub-Hub FAQ -->
+    <section class="w-full px-4 sm:px-8 lg:px-12 pb-16">
+      <div class="rounded-2xl bg-[#070a0f]/90 border border-white/[0.10] p-5 sm:p-8 space-y-4">
+        <h2 class="text-lg sm:text-2xl font-bold text-white tracking-tight">
+          {subTopic.name} wallpaper FAQ
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+            <h3 class="text-sm font-bold text-white leading-snug">What resolutions are available for {subTopic.name} wallpapers?</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Most picks in the {categoryInfo.name} hub are framed in {topRatio} alongside desktop 4K, 1440p, 1080p, and mobile crops via the built-in resizer.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+            <h3 class="text-sm font-bold text-white leading-snug">Do these {subTopic.name} wallpapers fit both PC and phone?</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Yes. Open any wallpaper to download its original size or crop it cleanly to 16:9 desktop or 9:16 phone dimensions.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+            <h3 class="text-sm font-bold text-white leading-snug">Are {subTopic.name} wallpapers free on Walpix?</h3>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Yes. Every image downloads free for personal use with no account, no paywall, and no watermark.</p>
+          </div>
+        </div>
       </div>
     </section>
   </main>

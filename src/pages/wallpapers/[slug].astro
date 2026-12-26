@@ -255,20 +255,6 @@ const schema = {
       encodingFormat: 'image/jpeg',
       width: schemaWidth,
       height: schemaHeight,
-      license: 'https://www.walpix.site/terms',
-      acquireLicensePage: 'https://www.walpix.site/terms',
-      creditText: 'WALPIX 4K Wallpapers',
-      copyrightNotice: '© 2026 WALPIX 4K - Free for personal use',
-      creator: {
-        '@type': 'Organization',
-        name: 'WALPIX 4K Studio',
-        url: 'https://www.walpix.site'
-      },
-      author: {
-        '@type': 'Organization',
-        name: 'WALPIX 4K Studio',
-        url: 'https://www.walpix.site'
-      },
       publisher: {
         '@type': 'Organization',
         name: 'WALPIX 4K',
@@ -756,7 +742,7 @@ const schema = {
                 </svg>
               </div>
               <span class="text-white/30">•</span>
-              <span class="text-[11px] sm:text-xs">{wallpaper.views?.toLocaleString() || '248.7K'} views</span>
+              <span class="text-[11px] sm:text-xs">{schemaWidth}×{schemaHeight}</span>
             </div>
 
             <!-- Quick Share Action Button -->
@@ -1216,20 +1202,20 @@ const schema = {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
               </svg>
               <div>
-                <span class="font-bold text-white block sm:inline">{wallpaper.views?.toLocaleString() || '248.7K'}</span>
-                <span class="text-[10px] text-[#8C949E] block sm:inline">Views</span>
+                <span class="font-bold text-white block sm:inline">{schemaWidth}×{schemaHeight}</span>
+                <span class="text-[10px] text-[#8C949E] block sm:inline">Resolution</span>
               </div>
             </div>
 
             <div class="w-[1px] h-6 bg-white/10"></div>
 
             <div class="flex flex-col sm:flex-row items-center gap-1.5 text-center sm:text-left">
-              <svg class="w-4 h-4 text-[#FF77AA]" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+              <svg class="w-4 h-4 text-[#FF77AA]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z" />
               </svg>
               <div>
-                <span class="font-bold text-white block sm:inline">12.4K</span>
-                <span class="text-[10px] text-[#8C949E] block sm:inline">Likes</span>
+                <span class="font-bold text-white block sm:inline">{wallpaper.aspectRatio || (isPortraitWallpaper ? '9:16' : '16:9')}</span>
+                <span class="text-[10px] text-[#8C949E] block sm:inline">Aspect</span>
               </div>
             </div>
 
@@ -1240,8 +1226,8 @@ const schema = {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
               </svg>
               <div>
-                <span class="font-bold text-white block sm:inline">{wallpaper.downloads?.toLocaleString() || '3.1K'}</span>
-                <span class="text-[10px] text-[#8C949E] block sm:inline">Downloads</span>
+                <span class="font-bold text-white block sm:inline">Free</span>
+                <span class="text-[10px] text-[#8C949E] block sm:inline">No Watermark</span>
               </div>
             </div>
 
@@ -1452,17 +1438,15 @@ const schema = {
           <div class="flex items-center gap-3 text-xs text-[#8E969F] font-medium mt-2 flex-wrap">
             <span class="flex items-center gap-1.5">
               <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-              <span>{wallpaper.views?.toLocaleString() || '125.4K'}</span>
+              <span>{schemaWidth}×{schemaHeight}</span>
             </span>
             <span class="text-white/20">|</span>
             <span class="flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-[#FF77AA]" fill="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-              <span>12.8K</span>
+              <span>{wallpaper.aspectRatio || (isPortraitWallpaper ? '9:16' : '16:9')}</span>
             </span>
             <span class="text-white/20">|</span>
             <span class="flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              <span>Oct 12, 2026</span>
+              <span>Free • No Watermark</span>
             </span>
           </div>
         </div>

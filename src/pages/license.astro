@@ -1,0 +1,48 @@
+---
+export const prerender = true;
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout
+  title="License & Attribution — Personal Use & Rights Policy | WALPIX 4K"
+  description="Understand WALPIX 4K wallpaper usage rights, personal-use terms, third-party copyright ownership, and how rights holders can request attribution or removal."
+>
+  <Header />
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="glass-panel rounded-3xl p-8 sm:p-12 border border-white/10 space-y-6 prose prose-invert max-w-none">
+      <div class="border-b border-white/10 pb-4">
+        <h1 class="text-3xl font-display font-black text-white">License &amp; Copyright Policy</h1>
+        <p class="text-xs text-gray-500 mt-1">Last Updated: December 26, 2026</p>
+      </div>
+
+      <section class="space-y-4 text-sm text-gray-300 leading-relaxed">
+        <h2 class="text-lg font-bold text-white">Personal Use Only</h2>
+        <p>
+          Wallpapers listed on WALPIX 4K are provided for <strong>personal, non-commercial use only</strong> — such as desktop backgrounds, laptop displays, phone lock screens, and tablet home screens. No account, paywall, or watermark is required.
+        </p>
+
+        <h2 class="text-lg font-bold text-white">Third-Party Rights &amp; Original Artwork</h2>
+        <p>
+          WALPIX 4K indexes artwork from third-party public CDNs alongside original curated assets. Anime, film, game, celebrity, and branded artwork remains the intellectual property of its respective copyright owners and studios. WALPIX 4K does not claim ownership or sell commercial licenses for third-party stills or fan art.
+        </p>
+
+        <h2 class="text-lg font-bold text-white">What Is Not Permitted</h2>
+        <ul class="list-disc pl-5 space-y-1 text-gray-400">
+          <li>Selling, sublicensing, or bundling catalog images into commercial stock packs.</li>
+          <li>Using third-party trademarked or copyrighted characters for commercial merchandise or advertising.</li>
+          <li>Removing artist credits or claiming ownership of another creator's artwork.</li>
+        </ul>
+
+        <h2 class="text-lg font-bold text-white">Attribution &amp; Takedown Requests</h2>
+        <p>
+          If you are a copyright holder and want credit updated or an image removed, submit a notice via our <a href="/dmca" class="text-walpix-lime hover:underline">DMCA Copyright Policy</a> or contact us directly at <a href="/contact" class="text-walpix-lime hover:underline">Contact Support</a>. Valid takedown requests are reviewed within 24–48 business hours.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>

@@ -36,6 +36,8 @@ const builtInBlogPosts: BlogPost[] = [
     content: `
       <p>Cyberpunk: Edgerunners 2 premieres on Netflix on October 20, 2026, and the fan community is already flooding wallpaper boards with Night City art ahead of launch. If you want your desktop or phone to match the season's grittier, more cinematic look, here's exactly what to grab and how to set it up right.</p>
 
+      <p>If you came here for a Cyberpunk Edgerunners 2 PC wallpaper, start with the desktop picks below — they are the 16:9 Night City shots sized for a monitor, separate from the phone wallpapers further down. This Cyberpunk Edgerunners season 2 wallpaper set covers Lucy, David and the neon streets of Night City in 4K, free to download with no watermark.</p>
+
       <h2>What Changed in Edgerunners 2 (And Why the Aesthetic Hits Different)</h2>
 
       <p>Season 1 was kinetic and neon-saturated. Season 2 deliberately slows down. The directors have described the visual direction as closer to 1990s crime films than to the flashy cyberpunk blockbusters that inspired the first run. Night City is still there, but it looks grimier, more human-scale.</p>
@@ -145,6 +147,9 @@ const builtInBlogPosts: BlogPost[] = [
 
       <h3>How do I crop an Edgerunners 2 wallpaper for my phone without stretching it?</h3>
       <p>Use a tool that lets you set a specific aspect ratio before cropping rather than stretching the image after the fact. Walpix's <a href="/tool/cropper">Wallpaper Cropper</a> has device presets built in — select your phone model and crop within that exact ratio, keeping the composition intact.</p>
+
+      <h3>Is there a Cyberpunk Edgerunners 2 desktop wallpaper in 4K?</h3>
+      <p>Yes — the desktop section above is 16:9 and downloadable in 4K UHD, 2K QHD and 1080p FHD. Phone sizes are in the mobile section.</p>
     `,
   },
   {
