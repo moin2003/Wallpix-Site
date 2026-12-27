@@ -53,12 +53,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const response = await next();
 
-  // 1. Image Download Proxy API - Immutable Edge Caching
-  // Images from upstream CDN are static and immutable; caching for 7 days saves Cloudflare Worker CPU
+  // 1. Image Download Proxy API - do not edge-cache so every download event is counted accurately server-side
   if (pathname.startsWith('/api/download')) {
-    response.headers.set('Cache-Control', 'public, max-age=604800, immutable');
-    response.headers.set('Cloudflare-CDN-Cache-Control', 'public, max-age=604800');
-    response.headers.set('CDN-Cache-Control', 'public, max-age=604800');
+    response.headers.set('Cache-Control', 'no-store, max-age=0');
+    response.headers.set('Cloudflare-CDN-Cache-Control', 'no-store');
+    response.headers.set('CDN-Cache-Control', 'no-store');
     return response;
   }
 

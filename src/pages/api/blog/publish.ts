@@ -339,10 +339,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
       : 'Display Guides';
 
   const author = {
-    name: String(payload.author?.name || 'Alex Vance').trim(),
-    role: String(payload.author?.role || 'Display Hardware & Calibration Specialist').trim(),
+    name: String(payload.author?.name || 'Moinul Islam').trim(),
+    role: String(payload.author?.role || 'Founder & Curator, WALPIX 4K').trim(),
     avatar: String(
-      payload.author?.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&q=80'
+      payload.author?.avatar || '/images/walpix-web-icon-round.png'
     ).trim(),
   };
 

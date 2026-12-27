@@ -1,10 +1,20 @@
 import type { APIRoute } from 'astro';
+import { wallpapers } from '../../data/wallpapers';
+import { recordWallpaperDownload } from '../../utils/downloadStore';
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ request }) => {
+const urlToSlugMap = new Map<string, string>();
+for (const w of wallpapers) {
+  if (w.sourceCdn && w.slug) {
+    urlToSlugMap.set(w.sourceCdn.trim(), w.slug);
+  }
+}
+
+export const GET: APIRoute = async ({ request, locals }) => {
   const urlObj = new URL(request.url);
   const targetUrl = urlObj.searchParams.get('url');
+  const requestedSlug = (urlObj.searchParams.get('slug') || '').trim();
   let filename = urlObj.searchParams.get('filename') || 'walpix-wallpaper-4k.jpg';
 
   // Sanitize filename
@@ -30,6 +40,18 @@ export const GET: APIRoute = async ({ request }) => {
       return new Response(`Upstream fetch failed: ${upstreamRes.statusText}`, { status: 502 });
     }
 
+    // Record real server-side download count (non-blocking; never fails download)
+    const slugToTrack = requestedSlug || urlToSlugMap.get(targetUrl.trim()) || '';
+    if (slugToTrack) {
+      const trackPromise = recordWallpaperDownload(slugToTrack, locals).catch(() => {});
+      const ctx = (locals as any)?.runtime?.ctx;
+      if (ctx && typeof ctx.waitUntil === 'function') {
+        ctx.waitUntil(trackPromise);
+      } else {
+        await trackPromise;
+      }
+    }
+
     const contentType = upstreamRes.headers.get('content-type') || 'image/jpeg';
     const body = upstreamRes.body;
 
@@ -38,7 +60,7 @@ export const GET: APIRoute = async ({ request }) => {
       headers: {
         'Content-Type': contentType,
         'Content-Disposition': `attachment; filename="${filename}"`,
-        'Cache-Control': 'public, max-age=604800, immutable',
+        'Cache-Control': 'no-store, max-age=0',
         'Access-Control-Allow-Origin': '*',
       },
     });
@@ -46,4 +68,3 @@ export const GET: APIRoute = async ({ request }) => {
     return new Response(`Error proxying image download: ${err?.message || err}`, { status: 500 });
   }
 };
-

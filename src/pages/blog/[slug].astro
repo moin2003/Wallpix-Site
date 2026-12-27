@@ -87,7 +87,10 @@ const articleSchema = {
         '@type': 'Person',
         name: post.author.name,
         jobTitle: post.author.role,
-        image: post.author.avatar,
+        url: 'https://www.walpix.site/about#moinul-islam',
+        image: post.author.avatar.startsWith('http')
+          ? post.author.avatar
+          : `https://www.walpix.site${post.author.avatar}`,
       },
       publisher: {
         '@type': 'Organization',
@@ -186,17 +189,19 @@ const articleSchema = {
 
       <!-- Author Bar & Quick Social Share Strip -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-y border-white/[0.08] py-4 text-xs text-[#8E949E]">
-        <div class="flex items-center gap-3">
+        <a href="/about#moinul-islam" class="flex items-center gap-3 group">
           <img
             src={post.author.avatar}
             alt={post.author.name}
+            width="44"
+            height="44"
             class="w-11 h-11 rounded-full object-cover border-2 border-walpix-lime/40 shadow-sm shrink-0"
           />
           <div class="min-w-0">
-            <span class="text-white font-bold block text-sm">{post.author.name}</span>
+            <span class="text-white group-hover:text-walpix-lime transition-colors font-bold block text-sm">By {post.author.name}</span>
             <span class="text-xs text-gray-400 block truncate">{post.author.role} • {post.publishDate}</span>
           </div>
-        </div>
+        </a>
 
         <!-- Social Share Icons (Desktop & Mobile) -->
         <div class="flex items-center gap-2">
@@ -299,15 +304,21 @@ const articleSchema = {
 
       <!-- Author Bio Card -->
       <div class="mt-10 p-6 rounded-2xl bg-[#05070a] border border-white/[0.08] flex items-center gap-4 shadow-lg">
-        <img
-          src={post.author.avatar}
-          alt={post.author.name}
-          class="w-14 h-14 rounded-full object-cover border-2 border-walpix-lime shrink-0"
-        />
+        <a href="/about#moinul-islam" class="shrink-0">
+          <img
+            src={post.author.avatar}
+            alt={post.author.name}
+            width="56"
+            height="56"
+            class="w-14 h-14 rounded-full object-cover border-2 border-walpix-lime shrink-0"
+          />
+        </a>
         <div>
-          <h3 class="text-sm font-bold text-white">{post.author.name}</h3>
+          <h3 class="text-sm font-bold text-white">
+            <a href="/about#moinul-islam" class="hover:text-walpix-lime transition-colors">{post.author.name}</a>
+          </h3>
           <p class="text-xs text-walpix-lime font-mono">{post.author.role}</p>
-          <p class="text-xs text-gray-400 mt-1">Specializes in display hardware calibration, ergonomics, and visual assets for high-DPI panels.</p>
+          <p class="text-xs text-gray-400 mt-1">Founder and curator of WALPIX 4K. Maintains the wallpaper catalogue, metadata checks, and free browser cropping tools. <a href="/about#moinul-islam" class="text-walpix-lime hover:underline">About Moinul →</a></p>
         </div>
       </div>
 

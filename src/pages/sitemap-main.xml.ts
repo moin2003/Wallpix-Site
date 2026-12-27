@@ -4,7 +4,7 @@ import { collections } from '../data/collections';
 import { getAllMergedBlogPosts } from '../utils/blogStore';
 import { CATALOG_LASTMOD } from '../data/wallpapers';
 
-const LEGAL_LASTMOD = '2026-12-24';
+const LEGAL_LASTMOD = '2026-12-27';
 
 export const GET: APIRoute = async ({ locals }) => {
   const blogPosts = await getAllMergedBlogPosts(locals);

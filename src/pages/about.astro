@@ -3,11 +3,65 @@ export const prerender = true;
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { wallpapers, CATEGORIES } from '../data/wallpapers';
+import { blogPosts } from '../data/blogPosts';
+
+const liveCatalogCount = wallpapers.length;
+const liveCategoryCount = CATEGORIES.filter((c) => c.slug !== 'all').length;
+const liveGuideCount = blogPosts.length;
+const founderName = 'Moinul Islam';
+const contactEmail = 'info.wallpix@gmail.com';
+
+const aboutSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'AboutPage',
+      '@id': 'https://www.walpix.site/about#aboutpage',
+      url: 'https://www.walpix.site/about',
+      name: 'About WALPIX 4K',
+      description: `WALPIX 4K is an independent wallpaper catalogue of ${liveCatalogCount.toLocaleString()} curated images maintained by ${founderName} since October 2026.`,
+      mainEntity: {
+        '@id': 'https://www.walpix.site/about#moinul-islam',
+      },
+    },
+    {
+      '@type': 'Person',
+      '@id': 'https://www.walpix.site/about#moinul-islam',
+      name: founderName,
+      jobTitle: 'Founder & Curator',
+      url: 'https://www.walpix.site/about#moinul-islam',
+      email: `mailto:${contactEmail}`,
+      worksFor: {
+        '@type': 'Organization',
+        name: 'WALPIX 4K',
+        url: 'https://www.walpix.site',
+        email: contactEmail,
+      },
+    },
+    {
+      '@type': 'Organization',
+      '@id': 'https://www.walpix.site/#organization',
+      name: 'WALPIX 4K',
+      url: 'https://www.walpix.site',
+      email: contactEmail,
+      foundingDate: '2026-10',
+      founder: {
+        '@id': 'https://www.walpix.site/about#moinul-islam',
+      },
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://www.walpix.site/images/walpix-web-icon-round.png',
+      },
+    },
+  ],
+};
 ---
 
 <Layout
-  title="About WALPIX 4K — Curation, Licensing & Standards"
-  description="Learn how WALPIX 4K curates desktop, ultrawide, and mobile wallpapers, our personal-use licensing policy, and how to submit attribution or DMCA requests."
+  title="About WALPIX 4K — Founder, Curation & Standards"
+  description={`About WALPIX 4K: run independently by ${founderName} since October 2026, indexing ${liveCatalogCount.toLocaleString()} high-resolution wallpapers with free browser cropping tools.`}
+  schema={aboutSchema}
 >
   <Header />
 
@@ -15,34 +69,73 @@ import Footer from '../components/Footer.astro';
     <div class="glass-panel rounded-3xl p-8 sm:p-12 border border-white/10 space-y-6 prose prose-invert max-w-none">
       <div class="border-b border-white/10 pb-4">
         <h1 class="text-3xl font-display font-black text-white">About WALPIX 4K</h1>
-        <p class="text-xs text-gray-500 mt-1">Display-focused wallpaper discovery, calibration guides, and free browser tools</p>
+        <p class="text-xs text-gray-500 mt-1">Independent wallpaper catalogue &amp; free browser framing tools — live since October 2026</p>
       </div>
 
       <section class="space-y-4 text-sm text-gray-300 leading-relaxed">
         <p>
-          WALPIX 4K organizes high-resolution desktop, ultrawide, and mobile wallpapers by real dimensions, aspect ratio, color palette, and subject hub. Every listing includes native resolution metadata and free browser-based cropping and mockup tools with zero watermarks.
+          WALPIX 4K is an independent wallpaper discovery site started in <strong>October 2026</strong> and run by <strong>{founderName}</strong>. The goal is simple: make it fast to find clean desktop, ultrawide, and mobile wallpapers without sign-ups, pop-ups, or watermarks, paired with practical browser tools to crop or split images to your exact screen.
         </p>
 
-        <h2 class="text-lg font-bold text-white">Licensing &amp; Permitted Use</h2>
-        <p>
-          Wallpapers featured on WALPIX 4K are offered free of charge for <strong>personal, non-commercial use</strong> (desktop backgrounds, phone lock screens, and tablet displays). Commercial redistribution, reselling, or bundling as stock packs is not permitted without explicit permission from the original rights holder.
-        </p>
-        <p>
-          For full licensing terms, review our <a href="/terms" class="text-walpix-lime hover:underline">Terms of Service &amp; Licensing</a>.
-        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 not-prose py-2">
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+            <span class="text-2xl font-black font-mono text-walpix-lime block">{liveCatalogCount.toLocaleString()}</span>
+            <span class="text-xs text-gray-400">Live Catalogued Wallpapers</span>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+            <span class="text-2xl font-black font-mono text-white block">{liveCategoryCount}</span>
+            <span class="text-xs text-gray-400">Category Hubs</span>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10">
+            <span class="text-2xl font-black font-mono text-white block">{liveGuideCount}</span>
+            <span class="text-xs text-gray-400">Editorial Guides</span>
+          </div>
+        </div>
 
-        <h2 class="text-lg font-bold text-white">Copyright &amp; Attribution</h2>
-        <p>
-          We respect original artists, photographers, and studios. If you own rights to an image and would like attribution updated or content removed promptly, please submit a notice via our <a href="/dmca" class="text-walpix-lime hover:underline">DMCA Copyright Policy</a> or reach out through <a href="/contact" class="text-walpix-lime hover:underline">Contact Support</a>.
-        </p>
+        <h2 id="moinul-islam" class="text-lg font-bold text-white scroll-mt-24">Who Runs WALPIX 4K</h2>
+        <div class="not-prose p-5 rounded-2xl bg-[#05070a] border border-white/10 flex flex-col sm:flex-row sm:items-center gap-4">
+          <img
+            src="/images/walpix-web-icon-round.png"
+            alt={founderName}
+            width="64"
+            height="64"
+            class="w-16 h-16 rounded-full object-cover border-2 border-walpix-lime shrink-0"
+          />
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-base font-bold text-white">{founderName}</h3>
+              <span class="text-xs font-mono text-walpix-lime">Founder &amp; Curator</span>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+              {founderName} manages the WALPIX 4K catalogue, site tools, taxonomy cleanup, and editorial guides. Every update focuses on keeping wallpaper listings accurate, clean, and easy to download for everyday desktop and mobile setups.
+            </p>
+            <p class="text-xs font-mono text-gray-400 pt-1">
+              Contact: <a href={`mailto:${contactEmail}`} class="text-walpix-lime hover:underline">{contactEmail}</a>
+            </p>
+          </div>
+        </div>
 
-        <h2 class="text-lg font-bold text-white">Explore WALPIX</h2>
-        <ul class="list-disc pl-5 space-y-1 text-gray-400">
-          <li><a href="/categories" class="text-walpix-lime hover:underline">Browse Category Hubs</a></li>
-          <li><a href="/collections" class="text-walpix-lime hover:underline">Curated Wallpaper Packs</a></li>
-          <li><a href="/tools" class="text-walpix-lime hover:underline">Free Cropper, Mockup &amp; Avatar Tools</a></li>
-          <li><a href="/blog" class="text-walpix-lime hover:underline">Display &amp; Wallpaper Guides</a></li>
+        <h2 class="text-lg font-bold text-white">How Wallpapers Are Selected &amp; Checked</h2>
+        <ul class="list-disc pl-5 space-y-1.5 text-gray-300">
+          <li><strong>External CDN indexing:</strong> WALPIX 4K indexes high-resolution artwork hosted on external public image CDNs rather than storing duplicate full-size image files on our own server.</li>
+          <li><strong>Dimensions &amp; aspect verification:</strong> Listings record source resolution and orientation (16:9 / 16:10 desktop, 21:9 ultrawide, and 9:16 mobile) and are periodically checked against source filenames to correct mismatched dimensions.</li>
+          <li><strong>Title &amp; category cleanup:</strong> Scraped artifacts, duplicate titles, truncated ellipses, and mismatched categories are reviewed and cleaned so listings reflect accurate metadata.</li>
+          <li><strong>No watermarks or accounts:</strong> Downloads pass through directly without added watermarks, paywalls, or forced registration.</li>
+          <li><strong>Honest counts:</strong> We do not show inflated likes, ratings, or synthetic download counters. Our live catalogue size above ({liveCatalogCount.toLocaleString()}) is read directly from the active catalogue data at build time.</li>
         </ul>
+
+        <h2 class="text-lg font-bold text-white">Licensing &amp; Personal-Use Rights</h2>
+        <p>
+          Wallpapers featured on WALPIX 4K are provided for <strong>personal, non-commercial use only</strong> (desktop backgrounds, phone lock screens, and tablet displays). Third-party anime, film, game, and brand artwork remains the property of its respective copyright holders. Commercial redistribution, reselling, or stock bundling is not permitted without authorization from the original rights holder.
+        </p>
+        <p>
+          See full details on our <a href="/license" class="text-walpix-lime hover:underline">License &amp; Copyright Policy</a>, <a href="/terms" class="text-walpix-lime hover:underline">Terms of Service</a>, and <a href="/dmca" class="text-walpix-lime hover:underline">DMCA Copyright Policy</a>.
+        </p>
+
+        <h2 class="text-lg font-bold text-white">Contact &amp; Takedowns</h2>
+        <p>
+          For general feedback, broken links, attribution updates, or copyright takedown requests, email <a href={`mailto:${contactEmail}`} class="text-walpix-lime hover:underline font-mono">{contactEmail}</a> or visit our <a href="/contact" class="text-walpix-lime hover:underline">Contact page</a>.
+        </p>
       </section>
     </div>
   </main>

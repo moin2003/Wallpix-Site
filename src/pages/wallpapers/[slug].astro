@@ -2248,7 +2248,7 @@ const schema = {
 
       if (!url) return;
 
-      const proxyUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename)}`;
+      const proxyUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename)}&slug=${encodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '')}`;
 
       // When downloading the original untouched file on desktop, preserve true native orientation & lossless bytes
       if (mode === 'native') {
@@ -2618,7 +2618,7 @@ const schema = {
     const targetH = 2532;
 
     if (!url) return;
-    const proxyUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename)}`;
+    const proxyUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename)}&slug=${encodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '')}`;
     modalDownloadBtn.classList.add('opacity-75');
 
     try {
@@ -2720,7 +2720,7 @@ const schema = {
 
       if (!url) return;
 
-      const proxyUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename)}`;
+      const proxyUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename)}&slug=${encodeURIComponent(window.location.pathname.split('/').filter(Boolean).pop() || '')}`;
       mobileDownloadBtn.classList.add('opacity-75', 'pointer-events-none');
 
       try {
