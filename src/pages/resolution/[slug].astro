@@ -46,66 +46,122 @@ const wallpapersList = (Astro.props as any).wallpapersList || wallpapers.slice(0
 
 const heroImage = wallpapersList[0]?.sourceCdn || '/images/hero-astronaut-master.png';
 const is1366x768 = resInfo.slug === '1366x768';
+const resCountsBySize = new Map<string, number>();
+for (const w of wallpapers) {
+  const key = String(w.resolution || '').toLowerCase().replace(/×/g, 'x').trim();
+  if (key) resCountsBySize.set(key, (resCountsBySize.get(key) || 0) + 1);
+}
+const exactSizeCount = resCountsBySize.get(`${resInfo.width}x${resInfo.height}`) || 0;
+const laptopSizeTable = [
+  { label: '1366×768', device: 'Standard HD Windows laptops (16:9)', ratio: '16:9', count: resCountsBySize.get('1366x768') || 0, href: '/resolution/1366x768', note: 'Use 16:9 HD/4K source picks (Windows scales down cleanly)' },
+  { label: '1280×720', device: 'Compact 720p notebooks & secondary displays', ratio: '16:9', count: resCountsBySize.get('1280x720') || 0, href: '/resolution/1280x720', note: 'Exact 16:9 HD fit' },
+  { label: '1600×900', device: 'HD+ laptops (15–17 inch)', ratio: '16:9', count: resCountsBySize.get('1600x900') || 0, href: '/resolution/1920x1080', note: 'Same 16:9 ratio as 1080p' },
+  { label: '1920×1080', device: 'Full HD laptops & standard monitors', ratio: '16:9', count: resCountsBySize.get('1920x1080') || 0, href: '/resolution/1920x1080', note: 'Exact native count' },
+  { label: '1920×1200', device: '16:10 productivity laptops (ThinkPad / XPS)', ratio: '16:10', count: resCountsBySize.get('1920x1200') || 0, href: '/resolution/1920x1080', note: 'Exact native count' },
+  { label: '2560×1440', device: 'QHD gaming laptops & 27" monitors', ratio: '16:9', count: resCountsBySize.get('2560x1440') || 0, href: '/resolution/2560x1440', note: 'Exact native count' },
+  { label: '2880×1800', device: 'Retina & 2.8K OLED laptops', ratio: '16:10', count: resCountsBySize.get('2880x1800') || 0, href: '/resolution/2560x1440', note: 'Exact native count' },
+  { label: '3840×2160', device: '4K UHD laptops & desktop monitors', ratio: '16:9', count: resCountsBySize.get('3840x2160') || 0, href: '/resolution/3840x2160', note: 'Exact native count' },
+];
+const hubCategoryLinks = [
+  { name: 'Anime & Manga', href: '/category/anime' },
+  { name: 'Gaming', href: '/category/gaming' },
+  { name: 'Nature & Scenery', href: '/category/nature-scenery' },
+  { name: 'Minimalist & Abstract', href: '/category/minimalist-abstract' },
+  { name: 'AMOLED Black', href: '/category/amoled-black' },
+  { name: 'Cars & Supercars', href: '/category/cars-supercars' },
+];
 const resIntro = is1366x768
-  ? 'Looking for a 1366x768 wallpaper that fits your laptop screen exactly? Every wallpaper pc 1366x768 pick on this page is sized for the standard 1366×768 notebook display, so it fills the screen edge to edge with no stretching, cropping or black bars. Browse dark, anime, gaming, nature and minimalist 1366x768 wallpapers, open any image, and download it free in high quality — no account, no watermark.'
-  : `${resInfo.description} Browse curated ${resInfo.label} wallpaper picks for ${resInfo.deviceInfo} sized to match ${resInfo.width}×${resInfo.height} displays cleanly with no stretching or black bars — free to download with no account and no watermark.`;
+  ? `Looking for a 1366x768 wallpaper that fits your laptop screen edge to edge? Every pick below uses the exact 16:9 laptop aspect ratio — drawing from ${((resCountsBySize.get('1920x1080') || 0) + (resCountsBySize.get('3840x2160') || 0) + (resCountsBySize.get('1280x720') || 0)).toLocaleString()} crisp 16:9 desktop images (1080p, 4K, and 720p source art) that scale cleanly to 1366×768 with no stretching, cropping, or black bars. Download free with no watermark and no sign-up.`
+  : `${resInfo.label} wallpaper picks for ${resInfo.deviceInfo} (${resInfo.aspectRatio}). ${exactSizeCount > 0 ? `Our active catalogue holds ${exactSizeCount.toLocaleString()} exact ${resInfo.width}×${resInfo.height} images alongside matching ${resInfo.aspectRatio} source art.` : `This hub collects matching ${resInfo.aspectRatio} high-resolution images that scale cleanly to ${resInfo.width}×${resInfo.height} displays.`} Every download is free, with no watermark and no sign-up.`;
 const resFaqs = is1366x768
   ? [
       {
         q: 'What size wallpaper do I need for a 1366x768 laptop?',
-        a: 'A 1366×768 image matches your screen pixel for pixel. Higher-resolution images also work — Windows scales them down — which is why people searching "1366x768 wallpaper 4k" land here: the source art is high quality, and the download fits a 1366×768 screen cleanly.',
+        a: 'A 1366×768 image matches your display pixel for pixel, and any 16:9 image (1920×1080 or 3840×2160) keeps the exact same shape so Windows scales it down cleanly with sharper edges and zero black bars.',
+      },
+      {
+        q: 'Why does a 1920x1080 or 4K image look good on a 1366x768 screen?',
+        a: 'Both 1920×1080 and 3840×2160 share the 16:9 aspect ratio with 1366×768. Starting from higher-resolution source art prevents compression blur while keeping every corner intact.',
       },
       {
         q: 'How do I set a 1366x768 wallpaper on Windows?',
-        a: 'Download the image, right-click it, and choose "Set as desktop background". Because the size already matches your display, choose "Fill" and it will sit edge to edge.',
+        a: 'Download the image, right-click it, and select "Set as desktop background". In Settings → Personalization → Background, choose "Fill" so it sits edge to edge without distortion.',
+      },
+      {
+        q: 'Can I crop any wallpaper to exactly 1366×768?',
+        a: 'Yes. Open our in-browser Cropper tool, pick a 16:9 preset (or custom 1366×768 pixels), frame your subject, and save the exact file locally.',
       },
       {
         q: 'Are these 1366x768 wallpapers free?',
-        a: 'Yes. Every wallpaper on Walpix is free to download with no account, no paywall and no watermark.',
+        a: 'Yes. Every wallpaper on Walpix downloads free for personal use with no account, no paywall, and no watermark.',
       },
     ]
   : [
       {
-        q: `What size wallpaper do I need for a ${resInfo.label} screen?`,
-        a: `A ${resInfo.width}×${resInfo.height} image matches a ${resInfo.label} display pixel for pixel. Higher-resolution source art also scales down cleanly for sharper detail on ${resInfo.deviceInfo}.`,
+        q: `What size wallpaper fits a ${resInfo.label} display?`,
+        a: `A ${resInfo.width}×${resInfo.height} image matches a ${resInfo.label} screen pixel for pixel. Higher-resolution ${resInfo.aspectRatio} source art also scales down cleanly for ${resInfo.deviceInfo}.`,
       },
       {
-        q: `How do I set a ${resInfo.label} wallpaper without cropping?`,
-        a: `Download the full image, open your display or lock-screen settings, and pick "Fill" or "Fit". Because these ${resInfo.label} wallpaper picks match your ${resInfo.aspectRatio} ratio, framing stays clean edge to edge.`,
+        q: `How do I avoid black bars or stretching at ${resInfo.width}×${resInfo.height}?`,
+        a: `Choose an image matching the ${resInfo.aspectRatio} aspect ratio and select "Fill" in your display settings. Use our browser Cropper tool if you want to reframe any wider or taller image first.`,
       },
       {
-        q: `Are these ${resInfo.label} wallpapers free?`,
-        a: 'Yes. Every wallpaper on Walpix is free to download with no account, no paywall and no watermark.',
+        q: `Are ${resInfo.label} wallpapers free to download?`,
+        a: 'Yes. Every wallpaper on Walpix is free for personal use with no watermark and no sign-up required.',
       },
     ];
-const pageTitle = `${resInfo.label} Wallpapers (${resInfo.deviceInfo}) - 4K UHD Free Download`;
+const pageTitle = is1366x768
+  ? '1366x768 Wallpapers — Free HD Laptop Wallpaper Download | Walpix'
+  : `${resInfo.label} Wallpapers — Free ${resInfo.deviceInfo} Download | Walpix`;
 const metaDescription = is1366x768
-  ? resIntro.slice(0, 160)
-  : `Download high quality ${resInfo.label} wallpapers for ${resInfo.deviceInfo}. Pixel-perfect resolution, 100% free with instant canvas cropping and zero watermark.`;
+  ? 'Download free 1366x768 laptop wallpapers with exact 16:9 framing — no watermark, no sign-up. Browse HD & 4K source picks sized for 1366×768 screens.'
+  : `Download free ${resInfo.label} wallpapers for ${resInfo.deviceInfo} (${resInfo.aspectRatio}) — no watermark, no sign-up. Pixel-clean framing and browser cropping tools.`;
 
-const mostDownloadedRankings = [...wallpapersList]
-  .sort((a, b) => (b.downloads || 0) - (a.downloads || 0))
-  .slice(0, 5);
+const mostDownloadedRankings = [...wallpapersList].slice(0, 5);
 
 const schema = {
   '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
-  name: pageTitle,
-  description: metaDescription,
-  url: `https://www.walpix.site/resolution/${resInfo.slug}`,
-  mainEntity: {
-    '@type': 'ItemList',
-    itemListElement: wallpapersList.slice(0, 12).map((wp, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      item: {
-        '@type': 'ImageObject',
-        name: wp.title,
-        contentUrl: wp.sourceCdn,
-        url: `https://www.walpix.site/wallpapers/${wp.slug}`,
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      '@id': `https://www.walpix.site/resolution/${resInfo.slug}#collection`,
+      name: pageTitle,
+      description: metaDescription,
+      url: `https://www.walpix.site/resolution/${resInfo.slug}`,
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: wallpapersList.slice(0, 12).map((wp, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          item: {
+            '@type': 'ImageObject',
+            name: wp.title,
+            contentUrl: wp.sourceCdn,
+            url: `https://www.walpix.site/wallpapers/${wp.slug}`,
+          },
+        })),
       },
-    })),
-  },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.walpix.site' },
+        { '@type': 'ListItem', position: 2, name: 'Resolutions', item: 'https://www.walpix.site/categories' },
+        { '@type': 'ListItem', position: 3, name: resInfo.label, item: `https://www.walpix.site/resolution/${resInfo.slug}` },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: resFaqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    },
+  ],
 };
 ---
 
@@ -338,13 +394,68 @@ const schema = {
       </div>
     </div>
 
+    <!-- Resolution Size Table + Category/Guide/Tool Links -->
+    <section class="w-full px-4 sm:px-6 lg:px-10 pb-6 max-w-[1780px] mx-auto space-y-6">
+      {is1366x768 && (
+        <div class="rounded-2xl bg-[#070a0f]/90 border border-white/[0.10] p-5 sm:p-8 space-y-4 overflow-x-auto">
+          <h2 class="text-lg sm:text-2xl font-bold text-white tracking-tight">
+            1366×768 &amp; Related Laptop Wallpaper Sizes
+          </h2>
+          <p class="text-xs sm:text-sm text-gray-300 leading-relaxed max-w-3xl">
+            Exact live counts from our active {wallpapers.length.toLocaleString()}-wallpaper catalogue. Note: we do not currently store native 1366×768 files; every 16:9 HD/4K desktop image below scales cleanly to 1366×768 in Windows with zero distortion.
+          </p>
+          <table class="w-full text-left border-collapse text-xs sm:text-sm font-mono min-w-[600px]">
+            <thead>
+              <tr class="border-b border-white/10 text-gray-400">
+                <th class="py-2 pr-4">Resolution</th>
+                <th class="py-2 pr-4">Aspect</th>
+                <th class="py-2 pr-4">Common Display</th>
+                <th class="py-2 pr-4">Live Count</th>
+                <th class="py-2">Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {laptopSizeTable.map((row) => (
+                <tr class="border-b border-white/[0.06] text-gray-300">
+                  <td class="py-2.5 pr-4">
+                    <a href={row.href} class="text-walpix-lime hover:underline font-bold">{row.label}</a>
+                  </td>
+                  <td class="py-2.5 pr-4">{row.ratio}</td>
+                  <td class="py-2.5 pr-4 font-sans">{row.device}</td>
+                  <td class="py-2.5 pr-4 text-white font-bold">{row.count.toLocaleString()}</td>
+                  <td class="py-2.5 font-sans text-gray-400">{row.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div class="rounded-2xl bg-[#070a0f]/90 border border-white/[0.10] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h2 class="text-sm sm:text-base font-bold text-white">Explore Category Hubs, Guides &amp; Tools</h2>
+          <p class="text-xs text-gray-400">Jump straight to popular collections or resize any wallpaper in your browser.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          {hubCategoryLinks.map((cat) => (
+            <a href={cat.href} class="px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-walpix-lime/10 border border-white/10 hover:border-walpix-lime/40 text-xs font-medium text-gray-200 hover:text-walpix-lime transition-all">
+              {cat.name}
+            </a>
+          ))}
+          <a href="/tool/cropper" class="px-3 py-1.5 rounded-xl bg-walpix-lime/10 border border-walpix-lime/30 text-xs font-bold text-walpix-lime hover:bg-walpix-lime/20 transition-all">Cropper Tool</a>
+          <a href="/tool/splitter" class="px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-walpix-lime/10 border border-white/10 text-xs font-medium text-gray-200 hover:text-walpix-lime transition-all">Wallpaper Splitter</a>
+          <a href="/blog/windows-11-4k-hdr-display-settings-calibration-guide" class="px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-walpix-lime/10 border border-white/10 text-xs font-medium text-gray-200 hover:text-walpix-lime transition-all">Windows Display Guide</a>
+        </div>
+      </div>
+    </section>
+
     <!-- Resolution FAQ Section -->
     <section class="w-full px-4 sm:px-6 lg:px-10 pb-12 max-w-[1780px] mx-auto">
       <div class="rounded-2xl bg-[#070a0f]/90 border border-white/[0.10] p-5 sm:p-8 space-y-4">
         <h2 class="text-lg sm:text-2xl font-bold text-white tracking-tight">
           {is1366x768 ? '1366x768 wallpaper FAQ' : `${resInfo.label} wallpaper FAQ`}
         </h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">
           {resFaqs.map((item) => (
             <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
               <h3 class="text-sm font-bold text-white leading-snug">{item.q}</h3>

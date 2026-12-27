@@ -45,31 +45,94 @@ const screenGridMode: 'all' | 'desktop' | 'phone' | 'dual' = screenInfo.slug ===
 
 const heroImage = wallpapersList[0]?.sourceCdn || '/images/hero-astronaut-master.png';
 
+const isUltrawide = screenInfo.slug === 'ultrawide-wallpapers';
+const sizeCounts = new Map<string, number>();
+for (const w of wallpapers) {
+  const k = String(w.resolution || '').toLowerCase().replace(/×/g, 'x').trim();
+  if (k) sizeCounts.set(k, (sizeCounts.get(k) || 0) + 1);
+}
+const c3440 = sizeCounts.get('3440x1440') || 0;
+const c3840x1080 = sizeCounts.get('3840x1080') || 0;
+const c2560x1080 = sizeCounts.get('2560x1080') || 0;
+const c5120 = sizeCounts.get('5120x1440') || 0;
+const screenIntro = isUltrawide
+  ? `Verified ultrawide wallpapers sized for curved gaming and workstation displays: ${c3440} exact 3440×1440 (21:9), ${c3840x1080} exact 3840×1080 (32:9), and ${c2560x1080} exact 2560×1080 picks, alongside wide-ratio desktop images (${wallpapersList.length} total in this hub). Note: we currently have ${c5120} native 5120×1440 files — for 5120×1440 Dual QHD screens, use our in-browser Wallpaper Splitter or Cropper tool.`
+  : `${screenInfo.headline}. ${screenInfo.description}`;
+const screenFaqs = isUltrawide
+  ? [
+      {
+        q: 'Which ultrawide sizes are actually available in the Walpix catalogue?',
+        a: `Live counts: ${c3440} exact 3440×1440 (21:9), ${c3840x1080} exact 3840×1080 (32:9), and ${c2560x1080} exact 2560×1080 wallpapers, plus additional wide-ratio picks. Native 5120×1440 files are not currently in stock (${c5120}).`,
+      },
+      {
+        q: 'How can I make a wallpaper for a 5120×1440 Dual QHD monitor?',
+        a: 'Open our free in-browser Wallpaper Splitter or Cropper tool with a high-resolution 16:9 or 3440×1440 image to slice or crop cleanly for dual-QHD framing without uploading your file.',
+      },
+      {
+        q: 'Are these ultrawide wallpapers free without watermarks?',
+        a: 'Yes. Every wallpaper downloads free for personal use with no account and no watermark.',
+      },
+    ]
+  : [
+      {
+        q: `What resolution works best for ${screenInfo.name}?`,
+        a: `Target ${screenInfo.targetRes} (${screenInfo.aspectRatio}) so your background fills the screen edge to edge without distortion or black bars.`,
+      },
+      {
+        q: `Can I crop desktop art to fit ${screenInfo.name}?`,
+        a: `Yes. Use the Walpix Cropper preset to reframe any high-resolution wallpaper to ${screenInfo.aspectRatio} before downloading.`,
+      },
+      {
+        q: `Are these ${screenInfo.name} wallpapers free?`,
+        a: 'Yes. Every image downloads free for personal use with no account and no watermark.',
+      },
+    ];
+
 const schema = {
   '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
-  name: screenInfo.title,
-  description: screenInfo.description,
-  url: `https://www.walpix.site/screen/${screenInfo.slug}`,
-  mainEntity: {
-    '@type': 'ItemList',
-    itemListElement: wallpapersList.slice(0, 12).map((wp, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      item: {
-        '@type': 'ImageObject',
-        name: wp.title,
-        contentUrl: wp.sourceCdn,
-        url: `https://www.walpix.site/wallpapers/${wp.slug}`,
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: screenInfo.title,
+      description: screenIntro,
+      url: `https://www.walpix.site/screen/${screenInfo.slug}`,
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: wallpapersList.slice(0, 12).map((wp, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          item: {
+            '@type': 'ImageObject',
+            name: wp.title,
+            contentUrl: wp.sourceCdn,
+            url: `https://www.walpix.site/wallpapers/${wp.slug}`,
+          },
+        })),
       },
-    })),
-  },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.walpix.site' },
+        { '@type': 'ListItem', position: 2, name: 'Screens', item: 'https://www.walpix.site/categories' },
+        { '@type': 'ListItem', position: 3, name: screenInfo.name, item: `https://www.walpix.site/screen/${screenInfo.slug}` },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: screenFaqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ],
 };
 ---
 
 <Layout
-  title={`${screenInfo.title} - WALPIX 4K`}
-  description={screenInfo.description}
+  title={`${screenInfo.title} | Walpix`}
+  description={isUltrawide ? screenIntro.slice(0, 160) : screenInfo.description}
   image={heroImage}
   schema={schema}
   canonical={screenInfo.slug === 'amoled-black' ? 'https://www.walpix.site/category/amoled-black' : undefined}
@@ -119,7 +182,7 @@ const schema = {
           </h1>
 
           <p class="text-sm sm:text-base text-gray-300 max-w-2xl leading-relaxed text-left">
-            {screenInfo.headline}. {screenInfo.description}
+            {screenIntro}
           </p>
 
           <!-- Key Metrics Pills -->
@@ -212,18 +275,19 @@ const schema = {
           {screenInfo.name} FAQ
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
-          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
-            <h3 class="text-sm font-bold text-white leading-snug">What resolution works best for {screenInfo.name}?</h3>
-            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Target {screenInfo.targetRes} ({screenInfo.aspectRatio}) so your background fills the screen edge to edge without distortion or black bars.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
-            <h3 class="text-sm font-bold text-white leading-snug">Can I crop desktop art to fit {screenInfo.name}?</h3>
-            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Yes. Use the Walpix Cropper preset to reframe any high-resolution wallpaper to {screenInfo.aspectRatio} before downloading.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
-            <h3 class="text-sm font-bold text-white leading-snug">Are these {screenInfo.name} wallpapers free?</h3>
-            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">Yes. Every image downloads free for personal use with no account and no watermark.</p>
-          </div>
+          {screenFaqs.map((item) => (
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+              <h3 class="text-sm font-bold text-white leading-snug">{item.q}</h3>
+              <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">{item.a}</p>
+            </div>
+          ))}
+        </div>
+        <div class="flex flex-wrap gap-2 pt-3 border-t border-white/[0.06]">
+          <a href="/tool/splitter" class="px-3 py-1.5 rounded-xl bg-walpix-lime/10 border border-walpix-lime/30 text-xs font-bold text-walpix-lime">Wallpaper Splitter</a>
+          <a href="/tool/cropper" class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-gray-200 hover:text-walpix-lime">Cropper Tool</a>
+          <a href="/blog/dual-monitor-wallpaper-alignment-gaming-setup-guide" class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-gray-200 hover:text-walpix-lime">Dual Monitor Guide</a>
+          <a href="/category/space-cosmic" class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-gray-200 hover:text-walpix-lime">Space &amp; Cosmic</a>
+          <a href="/category/cyberpunk-neon" class="px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-gray-200 hover:text-walpix-lime">Cyberpunk &amp; Neon</a>
         </div>
       </div>
     </section>

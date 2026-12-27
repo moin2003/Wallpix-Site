@@ -47,11 +47,64 @@ const sampleWallpapers = [
     url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=2400&q=85'
   }
 ];
+  const splitterFaqs = [
+    {
+      q: 'Does the Wallpaper Splitter upload my image to a server?',
+      a: 'No. When you select your own image file, it is read locally using FileReader and sliced right inside your browser with HTML5 Canvas. Your image never leaves your device.',
+    },
+    {
+      q: 'What preset sizes can I split wallpapers for?',
+      a: 'Common multi-monitor presets include Dual 1080p (3840×1080), Dual 1440p (5120×1440), Triple 1080p (5760×1080), and Ultrawide 21:9 (3440×1440), plus Streamer vertical + horizontal setups.',
+    },
+    {
+      q: 'How do I set each sliced image on a different monitor in Windows?',
+      a: 'Download each screen slice, open Settings → Personalization → Background, right-click each image in Windows File Explorer, and choose "Set for monitor 1" or "Set for monitor 2".',
+    },
+    {
+      q: 'Is the Walpix Wallpaper Splitter free?',
+      a: 'Yes. It is 100% free in your browser with no account, no paywall, and no watermark on exported slices.',
+    },
+  ];
+  const splitterSchema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Walpix Wallpaper Splitter',
+        url: 'https://www.walpix.site/tool/splitter',
+        applicationCategory: 'DesignApplication',
+        operatingSystem: 'Any (web browser)',
+        description: 'Free in-browser wallpaper splitter for dual-monitor, triple-monitor, and ultrawide setups. Slices images locally with no upload and no watermark.',
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.walpix.site' },
+          { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://www.walpix.site/tools' },
+          { '@type': 'ListItem', position: 3, name: 'Wallpaper Splitter', item: 'https://www.walpix.site/tool/splitter' },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: splitterFaqs.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
+      },
+    ],
+  };
 ---
 
 <Layout
   title="Wallpaper Splitter — Split Images for Dual Monitors | Walpix"
-  description="Free wallpaper splitter — split one wide image into separate wallpapers for dual-monitor and ultrawide setups. No account, no watermark."
+  description="Free in-browser wallpaper splitter — split one wide image into separate wallpapers for dual 1080p, dual 1440p, triple, and ultrawide monitors. No upload, no account, no watermark."
+  schema={splitterSchema}
 >
   <Header currentCategory="tool" />
 
@@ -105,7 +158,7 @@ const sampleWallpapers = [
     <!-- Workspace -->
     <div class="w-full max-w-[1780px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
       <p class="text-xs sm:text-sm text-gray-300 max-w-3xl leading-relaxed">
-        Free wallpaper splitter — split one wide image into separate wallpapers for dual-monitor and ultrawide setups. Upload your image, choose how many screens to split it across, and download each piece sized for its monitor. No account, no watermark.
+        Free wallpaper splitter — split one wide image into separate wallpapers for dual-monitor and ultrawide setups. Choose a layout, load your image directly in your browser (no upload to our servers), and download each piece sized for its monitor. No account, no watermark.
       </p>
       
       <!-- Multi-Monitor Setup Selector -->
@@ -357,6 +410,49 @@ const sampleWallpapers = [
       </div>
 
     </div>
+
+    <!-- Preset Sizes, How It Works, FAQ & Internal Links -->
+    <section class="w-full max-w-[1780px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-2xl bg-[#070a0f]/90 border border-white/[0.10] p-5 sm:p-6 space-y-3">
+          <h2 class="text-base sm:text-lg font-bold text-white">Multi-Monitor Splitter Presets</h2>
+          <p class="text-xs text-gray-400">Your own file is processed 100% in-browser using HTML5 Canvas — no server upload.</p>
+          <ul class="space-y-2 text-xs sm:text-sm font-mono text-gray-300">
+            <li class="flex justify-between border-b border-white/[0.06] pb-1.5"><span>Dual 1080p (side-by-side)</span><span class="text-walpix-lime font-bold">3840×1080</span></li>
+            <li class="flex justify-between border-b border-white/[0.06] pb-1.5"><span>Dual 1440p (side-by-side)</span><span class="text-walpix-lime font-bold">5120×1440</span></li>
+            <li class="flex justify-between border-b border-white/[0.06] pb-1.5"><span>Triple 1080p panoramic</span><span class="text-walpix-lime font-bold">5760×1080</span></li>
+            <li class="flex justify-between pb-0.5"><span>Ultrawide 21:9 curved</span><span class="text-walpix-lime font-bold">3440×1440</span></li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-[#070a0f]/90 border border-white/[0.10] p-5 sm:p-6 space-y-3">
+          <h2 class="text-base sm:text-lg font-bold text-white">How It Works (3 Steps)</h2>
+          <ol class="space-y-2.5 text-xs sm:text-sm text-gray-300 list-decimal pl-5">
+            <li><strong class="text-white">Pick a monitor layout:</strong> Select Dual 16:9, Streamer vertical + main, Triple monitor, or Ultrawide + secondary.</li>
+            <li><strong class="text-white">Load an image locally:</strong> Drag in your own wide file (processed in your browser, never uploaded) or click a sample preview.</li>
+            <li><strong class="text-white">Align &amp; download slices:</strong> Adjust framing and bezel offset, then export each monitor's image free with zero watermark.</li>
+          </ol>
+          <div class="flex flex-wrap gap-2 pt-2">
+            <a href="/screen/dual-screen-wallpapers" class="px-3 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-gray-200 hover:text-walpix-lime">Dual Monitor Hub</a>
+            <a href="/screen/ultrawide-wallpapers" class="px-3 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-gray-200 hover:text-walpix-lime">Ultrawide Hub</a>
+            <a href="/blog/dual-monitor-wallpaper-alignment-gaming-setup-guide" class="px-3 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-gray-200 hover:text-walpix-lime">Alignment Guide</a>
+            <a href="/resolution/1366x768" class="px-3 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-gray-200 hover:text-walpix-lime">1366×768 Hub</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-[#070a0f]/90 border border-white/[0.10] p-5 sm:p-8 space-y-4">
+        <h2 class="text-lg sm:text-2xl font-bold text-white tracking-tight">Wallpaper Splitter FAQ</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          {splitterFaqs.map((item) => (
+            <div class="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
+              <h3 class="text-sm font-bold text-white leading-snug">{item.q}</h3>
+              <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">{item.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
 
     <!-- Hidden Export Canvas -->
     <canvas id="splitter-export-canvas" class="hidden"></canvas>

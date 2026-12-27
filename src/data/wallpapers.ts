@@ -258,9 +258,9 @@ export const SCREEN_TYPES: ScreenTypeHub[] = [
     slug: 'ultrawide-wallpapers',
     key: 'ultrawide',
     name: 'Ultrawide 21:9 & 32:9',
-    headline: 'Cinematic 3440×1440 & 5120×1440 Curved Monitor Wallpapers for Gaming & Productivity',
-    title: 'Ultrawide 21:9 & 32:9 4K Wallpapers for Curved Monitors',
-    description: 'Breathtaking cinematic ultrawide backgrounds designed specifically for 3440×1440 and 5120×1440 curved gaming and workstation monitors.',
+    headline: '3440×1440, 3840×1080 & 2560×1080 Ultrawide Wallpapers for Curved Monitors',
+    title: 'Ultrawide Wallpapers — 3440×1440 & 21:9 Curved Monitor Picks',
+    description: 'Browse verified ultrawide wallpapers including 3440×1440 (21:9), 3840×1080 (32:9), and 2560×1080 picks for curved gaming and workstation monitors.',
     icon: 'maximize',
     badge: 'Ultrawide 21:9',
     targetRes: '3440 × 1440',
@@ -329,7 +329,7 @@ for (let i = 0; i < wallpapers.length; i++) {
   wallpaperIndexBySlugMap.set(w.slug, i);
 }
 
-export const CATALOG_LASTMOD = '2026-12-26';
+export const CATALOG_LASTMOD = '2026-12-28';
 export const MIN_INDEXABLE_TAG_COUNT = 15;
 export const MAX_INDEXABLE_TAG_HUBS = 250;
 export const GENERIC_NOINDEX_TAGS = new Set([
