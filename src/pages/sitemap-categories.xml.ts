@@ -4,9 +4,8 @@ import {
   CATEGORIES,
   LUXURY_COLORS,
   CATALOG_LASTMOD,
-  MIN_INDEXABLE_TAG_COUNT,
   getLiveSubTopicCount,
-  isSourceNameTag,
+  isIndexableTag,
 } from '../data/wallpapers';
 import { MAIN_CATEGORIES } from '../data/taxonomy';
 
@@ -29,14 +28,14 @@ export const GET: APIRoute = async () => {
   // Color hubs
   LUXURY_COLORS.forEach((c) => pushUnique(`/color/${c.slug}`));
 
-  // Strong sub-hub pages (>= 20 live wallpapers, excluding source-name tags)
+  // Strong sub-hub pages passing the exact same isIndexableTag() rule as category/[category]/[slug].astro
   const subHubs: { path: string; count: number }[] = [];
   for (const cat of MAIN_CATEGORIES) {
     const catSlug = cat.slug || cat.id;
     for (const sub of cat.subTopics || []) {
-      if (!sub.slug || isSourceNameTag(sub.slug)) continue;
+      if (!sub.slug) continue;
       const liveCount = getLiveSubTopicCount(sub.slug);
-      if (liveCount >= MIN_INDEXABLE_TAG_COUNT) {
+      if (isIndexableTag({ slug: sub.slug, count: liveCount })) {
         subHubs.push({ path: `/category/${catSlug}/${sub.slug}`, count: liveCount });
       }
     }

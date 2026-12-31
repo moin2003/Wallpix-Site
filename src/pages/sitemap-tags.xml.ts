@@ -4,10 +4,9 @@ import {
   getAllTags,
   CATEGORIES,
   CATALOG_LASTMOD,
-  MIN_INDEXABLE_TAG_COUNT,
   getLiveSubTopicCount,
   getIndexableTagSlugs,
-  isSourceNameTag,
+  isIndexableTag,
 } from '../data/wallpapers';
 import { MAIN_CATEGORIES } from '../data/taxonomy';
 
@@ -20,8 +19,9 @@ export const GET: APIRoute = async () => {
   const promotedSubHubSlugs = new Set<string>();
   for (const cat of MAIN_CATEGORIES) {
     for (const sub of cat.subTopics || []) {
-      if (!sub.slug || isSourceNameTag(sub.slug)) continue;
-      if (getLiveSubTopicCount(sub.slug) >= MIN_INDEXABLE_TAG_COUNT) {
+      if (!sub.slug) continue;
+      const liveCount = getLiveSubTopicCount(sub.slug);
+      if (isIndexableTag({ slug: sub.slug, count: liveCount })) {
         promotedSubHubSlugs.add(sub.slug);
       }
     }
