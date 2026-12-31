@@ -6,90 +6,19 @@ import TopicStrip from '../../components/TopicStrip.astro';
 import OrientationToggle from '../../components/OrientationToggle.astro';
 import GalleryGrid from '../../components/GalleryGrid.astro';
 import Footer from '../../components/Footer.astro';
-import { wallpapers, type Wallpaper } from '../../data/wallpapers';
+import { loadStaticJson } from '../../utils/assetLoader';
+import type { Wallpaper } from '../../data/constants';
 
-// High-speed, payload-safe multi-format discovery dataset
-// Ensures all formats (16:9 Desktop, 9:16 Mobile, 32:9 Dual Screen) and all 23 categories have rich coverage
-// Keeps total HTML under 150 KB, preventing Vercel 413: CONTENT_TOO_LARGE error
-function getDiverseWallpapers(items: Wallpaper[], maxTotal: number): Wallpaper[] {
-  const byCategory: Record<string, Wallpaper[]> = {};
-  for (const item of items) {
-    const cat = item.category || 'other';
-    if (!byCategory[cat]) byCategory[cat] = [];
-    byCategory[cat].push(item);
-  }
-  const result: Wallpaper[] = [];
-  const categories = Object.keys(byCategory);
-  let index = 0;
-  while (result.length < maxTotal) {
-    let addedAny = false;
-    for (const cat of categories) {
-      if (byCategory[cat][index]) {
-        result.push(byCategory[cat][index]);
-        addedAny = true;
-        if (result.length >= maxTotal) break;
-      }
-    }
-    if (!addedAny) break;
-    index++;
-  }
-  return result;
-}
+const galleryData = (await loadStaticJson<{ totalCount: number; desktop: Wallpaper[]; phone: Wallpaper[]; dual: Wallpaper[] }>('/data/idx/gallery.json', Astro.locals)) || {
+  totalCount: 16097,
+  desktop: [],
+  phone: [],
+  dual: [],
+};
 
-// Filter out low-effort generic single-word titles
-function isQuality(w: Wallpaper): boolean {
-  const t = (w.title || '').trim().toLowerCase();
-  const banned = new Set(['anime', 'iphone', 'cool', 'onyx', 'car', 'nature', 'phone', 'goth', 'sand', 'gradient', 'island', 'logo']);
-  if (banned.has(t)) return false;
-  if (t.length < 3) return false;
-  return true;
-}
-
-function scorePhone(w: Wallpaper): number {
-  let s = (w.views || 0) * 0.1 + (w.downloads || 0) * 0.2;
-  const res = w.resolution || '';
-  if (res.includes('3840') || res.includes('4K') || res.includes('2160')) s += 50000;
-  if (res.includes('2560') || res.includes('1440') || res.includes('2880') || res.includes('3120')) s += 25000;
-  const t = (w.title || '').toLowerCase();
-  if (/spider[-\s]?man|miles morales|peter parker|iron spider|spiderverse|spider-verse/i.test(t)) s += 40000;
-  if (/naruto|sasuke|gojo|luffy|zoro|demon slayer|eren|titan|goku|jujutsu|tanjiro|tokyo ghoul|bleach|one punch/i.test(t)) s += 35000;
-  if (/porsche|lamborghini|ferrari|mclaren|bugatti|supercar/i.test(t)) s += 30000;
-  if (/amoled|pitch black|black diamond/i.test(t)) s += 25000;
-  if (/nebula|galaxy|astronaut|cosmos|guardians of the galaxy/i.test(t)) s += 25000;
-  return s;
-}
-
-// Module-level in-memory cache: computes once and serves in 0.001ms
-let cachedDesktopWallpapers: Wallpaper[] | null = (globalThis as any).__walpix_wp_desktop || null;
-let cachedMobileWallpapers: Wallpaper[] | null = (globalThis as any).__walpix_wp_mobile || null;
-let cachedDualWallpapers: Wallpaper[] | null = (globalThis as any).__walpix_wp_dual || null;
-
-if (!cachedDesktopWallpapers) {
-  const desktopPool = wallpapers.filter(w => w.aspectRatio === '16:9' && isQuality(w));
-  cachedDesktopWallpapers = getDiverseWallpapers(desktopPool, 96);
-  (globalThis as any).__walpix_wp_desktop = cachedDesktopWallpapers;
-}
-
-if (!cachedMobileWallpapers) {
-  const allMobilePool = wallpapers
-    .filter(w => (w.aspectRatio === '9:16' || w.aspectRatio === 'vertical') && isQuality(w))
-    .sort((a, b) => scorePhone(b) - scorePhone(a));
-  cachedMobileWallpapers = getDiverseWallpapers(allMobilePool, 96);
-  (globalThis as any).__walpix_wp_mobile = cachedMobileWallpapers;
-}
-
-if (!cachedDualWallpapers) {
-  cachedDualWallpapers = wallpapers.filter(w => 
-    (w.aspectRatio || '').includes('32:9') || 
-    (w.screenTypes || []).includes('dual-monitor') ||
-    (w.screenTypes || []).includes('ultrawide')
-  ).slice(0, 36);
-  (globalThis as any).__walpix_wp_dual = cachedDualWallpapers;
-}
-
-const desktopWallpapers = cachedDesktopWallpapers;
-const mobileWallpapers = cachedMobileWallpapers;
-const dualWallpapers = cachedDualWallpapers;
+const desktopWallpapers = galleryData.desktop;
+const mobileWallpapers = galleryData.phone;
+const dualWallpapers = galleryData.dual;
 
 const urlFormat = (Astro.url.searchParams.get('format') || '').toLowerCase().trim();
 const userAgent = Astro.request.headers.get('user-agent') || '';

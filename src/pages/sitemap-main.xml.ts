@@ -2,7 +2,7 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { collections } from '../data/collections';
 import { getAllMergedBlogPosts } from '../utils/blogStore';
-import { CATALOG_LASTMOD } from '../data/wallpapers';
+import { CATALOG_LASTMOD } from '../data/constants';
 
 const LEGAL_LASTMOD = '2026-12-27';
 

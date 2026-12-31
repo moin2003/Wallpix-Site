@@ -4,8 +4,8 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import WallpaperCard from '../../components/WallpaperCard.astro';
 import CollageCollectionCard from '../../components/CollageCollectionCard.astro';
-import { wallpapers, SCREEN_TYPES, slugifyTag, getWallpaperBySlug, getNeighborWallpapers, getWallpapersByCategory, resolveCategorySlug, cleanWallpaperTitle, buildWallpaperSeoDescription, type Wallpaper } from '../../data/wallpapers';
-import { MAIN_CATEGORIES } from '../../data/taxonomy';
+import { CATEGORIES, SCREEN_TYPES, slugifyTag, resolveCategorySlug, cleanWallpaperTitle, buildWallpaperSeoDescription, type Wallpaper } from '../../data/constants';
+import { loadWallpaperEntry } from '../../utils/assetLoader';
 import { ADSENSE_CONFIG } from '../../config/adsense';
 import { getOptimizedThumbUrl } from '../../utils/imageOptimizer';
 
@@ -62,7 +62,8 @@ interface Props {
 }
 
 const { slug } = Astro.params;
-const wallpaper = (Astro.props as any).wallpaper || (slug ? getWallpaperBySlug(slug) : undefined);
+const entry = slug ? await loadWallpaperEntry(slug, Astro.locals) : null;
+const wallpaper = (Astro.props as any).wallpaper || entry?.w;
 if (!wallpaper) {
   return Astro.redirect('/404');
 }
@@ -72,8 +73,9 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=3600, s-maxage=6048
 Astro.response.headers.set('Cloudflare-CDN-Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
 Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
 
-// 0ms O(1) Instant Neighbor Wallpaper Resolution
-const { prev: prevWallpaper, next: nextWallpaper } = getNeighborWallpapers(wallpaper.slug);
+// O(1) Precomputed Neighbor Wallpaper Resolution (zero catalog scan!)
+const prevWallpaper = entry?.prev || wallpaper;
+const nextWallpaper = entry?.next || wallpaper;
 
 // Harmonic Dominant Palette Generator based on true wallpaper aesthetics
 function getHarmonicPalette(baseHex: string, category: string): { hex: string; label: string; name: string }[] {
@@ -145,82 +147,13 @@ const tagsList = wallpaper.tags && wallpaper.tags.length > 0
 const currentScreenTypes = wallpaper.screenTypes || ['desktop-4k', 'phone-iphone'];
 const supportedScreens = SCREEN_TYPES.filter((s) => currentScreenTypes.includes(s.key));
 
-// Parent Category & Sub-Topic Silo Resolution
-const parentCategory = MAIN_CATEGORIES.find((c) =>
-  (wallpaper.category || '').toLowerCase().includes(c.id.toLowerCase()) ||
-  (wallpaper.category || '').toLowerCase().includes(c.name.toLowerCase()) ||
-  (c.subTopics || []).some((s) => (wallpaper.tags || []).some((t) => slugifyTag(t) === s.slug))
-);
-const categoryHubInfo = parentCategory || null;
-const canonicalCategorySlug = categoryHubInfo?.slug || resolveCategorySlug(wallpaper.category);
+// Parent Category Silo Resolution (zero taxonomyData.json import!)
+const canonicalCategorySlug = resolveCategorySlug(wallpaper.category);
+const parentCategory = CATEGORIES.find((c) => c.slug === canonicalCategorySlug) || null;
+const categoryHubInfo = parentCategory;
 
-// Stop-words & System tokens to exclude from similarity matching
-const SIMILARITY_STOP_TAGS = new Set([
-  'desktop', 'phone', 'mobile', '4k', '8k', 'hd', 'uhd', 'ultra-hd', 'ultra',
-  '1080p', 'wallpaper', 'wallpapers', 'background', 'backgrounds',
-  'free', 'download', 'curated', 'lossless', 'vertical', 'horizontal', 'amoled',
-  'minimal', 'wallpapercat', 'aesthetic', 'and', 'the', 'photo', 'image', 'cool'
-]);
-
-const currentSpecificTags = (wallpaper.tags || [])
-  .map((t) => slugifyTag(t))
-  .filter((t) => !SIMILARITY_STOP_TAGS.has(t));
-
-const wpCatLower = (wallpaper.category || '').toLowerCase();
-const parentCatId = (parentCategory?.id || '').toLowerCase();
-const parentCatName = (parentCategory?.name || '').toLowerCase();
-
-// O(1) Indexed Category Pool (Only scans ~200 items instead of 16,097)
-const catCandidates = parentCategory
-  ? getWallpapersByCategory(parentCategory.slug || parentCategory.id)
-  : (wpCatLower ? getWallpapersByCategory(wpCatLower) : wallpapers.slice(0, 400));
-
-const strictCategoryPool = catCandidates.filter((w) => w.slug !== wallpaper.slug);
-
-// 1. Same-franchise / specific tag matches inside same universe in a single fast pass
-const franchiseMatches: Wallpaper[] = [];
-const remainingSameCategory: Wallpaper[] = [];
-
-for (let i = 0; i < strictCategoryPool.length; i++) {
-  const w = strictCategoryPool[i];
-  const wTags = (w.tags || []).map((t) => slugifyTag(t));
-  if (currentSpecificTags.some((t) => wTags.includes(t))) {
-    franchiseMatches.push(w);
-  } else {
-    remainingSameCategory.push(w);
-  }
-}
-
-const candidatePool = [
-  ...franchiseMatches,
-  ...remainingSameCategory
-];
-
-const seenSlugs = new Set<string>();
-const seenImages = new Set<string>();
-const displaySimilar: Wallpaper[] = [];
-
-for (const wp of candidatePool) {
-  if (displaySimilar.length >= 8) break;
-  if (!seenSlugs.has(wp.slug) && !seenImages.has(wp.sourceCdn)) {
-    seenSlugs.add(wp.slug);
-    seenImages.add(wp.sourceCdn);
-    displaySimilar.push(wp);
-  }
-}
-
-// Fallback only if candidate pool < 8 (Fast slice of max 50 items instead of full catalog)
-if (displaySimilar.length < 8) {
-  const fallbackCandidates = getWallpapersByCategory(wallpaper.category || 'all').slice(0, 50);
-  for (const wp of fallbackCandidates) {
-    if (displaySimilar.length >= 8) break;
-    if (wp.slug !== wallpaper.slug && !seenSlugs.has(wp.slug) && !seenImages.has(wp.sourceCdn)) {
-      seenSlugs.add(wp.slug);
-      seenImages.add(wp.sourceCdn);
-      displaySimilar.push(wp);
-    }
-  }
-}
+// Precomputed similar wallpapers from static shard (O(1), zero catalog scan!)
+const displaySimilar: Wallpaper[] = (entry?.similar || []).slice(0, 8);
 
 
 // Dynamic Rich Dimensions & SEO Schema Generator

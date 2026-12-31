@@ -8,7 +8,8 @@ import AdSenseLeaderboard from '../../components/AdSenseLeaderboard.astro';
 import AdSenseSlot from '../../components/AdSenseSlot.astro';
 import { type BlogPost } from '../../data/blogPosts';
 import { getAllMergedBlogPosts } from '../../utils/blogStore';
-import { wallpapers } from '../../data/wallpapers';
+import { loadStaticJson } from '../../utils/assetLoader';
+import type { Wallpaper } from '../../data/constants';
 
 const allBlogPosts = await getAllMergedBlogPosts(Astro.locals);
 const { slug } = Astro.params;
@@ -25,11 +26,9 @@ const nextPost: BlogPost | null = currentIndex < allBlogPosts.length - 1 ? allBl
 // More related articles
 const otherPosts = allBlogPosts.filter(b => b.slug !== post.slug).slice(0, 2);
 
-// Related wallpapers
-const relatedWallpapers = wallpapers.filter((w) =>
-  (post.relatedWallpaperSlugs || []).includes(w.slug) ||
-  (w.category || '').toLowerCase().includes((post.category || '').toLowerCase())
-).slice(0, 3);
+// Related wallpapers loaded from precomputed 18 KB static JSON (zero catalog.json import)
+const blogRelatedMap = (await loadStaticJson<Record<string, Wallpaper[]>>('/data/idx/blog-related.json', Astro.locals)) || {};
+const relatedWallpapers = (blogRelatedMap[post.slug] || blogRelatedMap.__default || []).slice(0, 3);
 
 const currentUrl = `https://www.walpix.site/blog/${post.slug}`;
 const shareText = encodeURIComponent(`${post.title} via @thewallpix`);

@@ -1,5 +1,5 @@
 import { defineMiddleware } from 'astro:middleware';
-import { CATEGORIES, resolveCategorySlug } from './data/wallpapers';
+import { CATEGORIES, resolveCategorySlug } from './data/constants';
 
 const CANONICAL_CATEGORY_SLUGS = new Set(CATEGORIES.map((c) => c.slug));
 

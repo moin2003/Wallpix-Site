@@ -8,39 +8,9 @@ import AdSenseLeaderboard from '../../components/AdSenseLeaderboard.astro';
 import CollageCollectionCard from '../../components/CollageCollectionCard.astro';
 import Footer from '../../components/Footer.astro';
 import { ADSENSE_CONFIG } from '../../config/adsense';
-import { MAIN_CATEGORIES, type SubTopic } from '../../data/taxonomy';
-import { getAllTags, getTagBySlug, getWallpapersByTag, getWallpapersByCategory, CATEGORIES, wallpapers, isTagHubIndexable, isSourceNameTag, CATALOG_LASTMOD, type TagHubItem, type Wallpaper } from '../../data/wallpapers';
+import { CATEGORIES, isSourceNameTag, resolveCategorySlug, type TagHubItem, type Wallpaper } from '../../data/constants';
+import { loadTagEntry, loadCategoryFallback } from '../../utils/assetLoader';
 import { getOptimizedThumbUrl } from '../../utils/imageOptimizer';
-
-// High-reliability thumbnail resolver with 100% verified 4K covers
-function getTagThumbnail(tagSlug: string, parentCatSlug = '', index = 0): string {
-  const norm = tagSlug.toLowerCase();
-  
-  // 1. Check if the subtopic has a curated 4K cover in taxonomyData
-  for (const cat of MAIN_CATEGORIES) {
-    const sub = (cat.subTopics || []).find(s => s.slug === norm);
-    if (sub && (sub as any).cover) {
-      return (sub as any).cover;
-    }
-  }
-
-  // 2. Direct tag match in catalog via O(1) indexed lookup
-  const tagMatches = getWallpapersByTag(norm);
-  if (tagMatches.length > 0 && tagMatches[0]?.sourceCdn) return tagMatches[0].sourceCdn;
-
-  // 3. Diversified parent category matches via O(1) indexed lookup
-  if (parentCatSlug) {
-    const catMatches = getWallpapersByCategory(parentCatSlug);
-    if (catMatches.length > 0) {
-      return catMatches[index % catMatches.length].sourceCdn;
-    }
-  }
-
-  // 4. Guaranteed verified 4K fallback
-  return 'https://wallpapercat.com/w/full/f/9/6/1302353-3840x2160-desktop-4k-anime-background-image.jpg';
-}
-
-
 
 interface Props {
   tagInfo: TagHubItem;
@@ -48,14 +18,17 @@ interface Props {
 
 const { slug } = Astro.params;
 const tagSlug = (slug || '').toLowerCase();
-const directMatches = getWallpapersByTag(tagSlug);
-const foundTag = getTagBySlug(tagSlug);
-const tagInfo: TagHubItem = (Astro.props as any).tagInfo || foundTag || { 
-  name: tagSlug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()), 
-  slug: tagSlug, 
-  count: directMatches.length, 
-  cover: directMatches[0]?.sourceCdn || 'https://wallpapercat.com/w/full/f/9/6/1302353-3840x2160-desktop-4k-anime-background-image.jpg' 
-};
+const tagEntry = await loadTagEntry(tagSlug, Astro.locals);
+const directCount = tagEntry?.count || 0;
+const tagInfo: TagHubItem = (Astro.props as any).tagInfo || (tagEntry ? {
+  name: tagEntry.name,
+  slug: tagEntry.slug,
+  count: tagEntry.count,
+} : {
+  name: tagSlug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+  slug: tagSlug,
+  count: 0,
+});
 const tag = tagInfo;
 
 // Edge CDN Caching for Tag Hub Pages (7-day Cloudflare Edge Cache)
@@ -63,142 +36,40 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=3600, s-maxage=6048
 Astro.response.headers.set('Cloudflare-CDN-Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
 Astro.response.headers.set('CDN-Cache-Control', 'public, max-age=604800, stale-while-revalidate=86400');
 
-// directMatches resolved above
-
-// Find parent category of this tag
-const parentCat = MAIN_CATEGORIES.find(c => (c.subTopics || []).some(s => s.slug === tag.slug))
-  || MAIN_CATEGORIES.find(c => tag.slug.includes(c.id) || (c.slug && tag.slug.includes(c.slug)));
+// Find parent category from first matching item (zero taxonomyData.json import!)
+const inferredCatSlug = (tagEntry?.items?.[0]?.category)
+  ? resolveCategorySlug(tagEntry.items[0].category)
+  : 'all';
+const parentCat = inferredCatSlug !== 'all'
+  ? CATEGORIES.find(c => c.slug === inferredCatSlug) || null
+  : null;
 const parentCategory = parentCat?.name || 'Curated';
 
-let wallpapersList: Wallpaper[] = [];
-if (directMatches.length > 0) {
-  wallpapersList = directMatches.slice(0, 36);
-} else {
-  const sameCat = parentCat ? getWallpapersByCategory(parentCat.slug || parentCat.id) : [];
-  wallpapersList = sameCat.slice(0, 36);
-}
+const catFallback = (!tagEntry || tagEntry.items.length === 0 || tagEntry.similar.length === 0)
+  ? await loadCategoryFallback(parentCat?.slug || 'anime', Astro.locals)
+  : null;
 
-// Similar wallpapers for bottom multi-column grid via O(1) parent category
-const streamIds = new Set(wallpapersList.map(w => w.id));
-const catWps = parentCat ? getWallpapersByCategory(parentCat.slug || parentCat.id) : [];
-const similarWallpapers = catWps.filter(w => !streamIds.has(w.id)).slice(0, 8);
+const wallpapersList: Wallpaper[] = (tagEntry && tagEntry.items.length > 0)
+  ? tagEntry.items.slice(0, 36)
+  : (catFallback?.items || []).slice(0, 36);
 
-// Truly intelligent related tags:
-const GENERIC_FILTER_TAGS = new Set([
-  'desktop',
-  'phone',
-  'mobile',
-  '4k',
-  '8k',
-  'hd',
-  'uhd',
-  'ultra-hd',
-  '1080p',
-  'wallpaper',
-  'wallpapers',
-  'background',
-  'backgrounds',
-  'image',
-  'images',
-  'photo',
-  'photos',
-  'anime',
-  'manga',
-  'aesthetic',
-  'dark',
-  'oled',
-  'free',
-  'download',
-  'curated',
-  'lossless',
-  'vertical',
-  'horizontal',
-  'amoled',
-  'minimal'
-]);
+const similarWallpapers: Wallpaper[] = (tagEntry && tagEntry.similar.length > 0)
+  ? tagEntry.similar.slice(0, 8)
+  : (catFallback?.similar || []).slice(0, 8);
 
-const coOccurringMap = new Map<string, number>();
-coOccurringMap.clear();
-directMatches.forEach(w => {
-  (w.tags || []).forEach(t => {
-    const s = t.toLowerCase().trim();
-    if (s && s !== tag.slug && !GENERIC_FILTER_TAGS.has(s) && !isSourceNameTag(s)) {
-      coOccurringMap.set(s, (coOccurringMap.get(s) || 0) + 1);
-    }
-  });
-});
-const coOccurringSlugs = Array.from(coOccurringMap.entries())
-  .sort((a, b) => b[1] - a[1])
-  .map(e => e[0]);
-
-let siblingSubTopics: SubTopic[] = [];
-if (parentCat && parentCat.subTopics && parentCat.subTopics.length > 0) {
-  const currIdx = parentCat.subTopics.findIndex(s => s.slug === tag.slug);
-  const tagWords = tag.slug.split(/[-_\s]+/);
-  siblingSubTopics = parentCat.subTopics
-    .filter(s => s.slug !== tag.slug && !GENERIC_FILTER_TAGS.has(s.slug))
-    .sort((a, b) => {
-      const aWords = a.slug.split(/[-_\s]+/);
-      const bWords = b.slug.split(/[-_\s]+/);
-      const aMatch = tagWords.some(tw => aWords.includes(tw));
-      const bMatch = tagWords.some(tw => bWords.includes(tw));
-      if (aMatch && !bMatch) return -1;
-      if (!aMatch && bMatch) return 1;
-      if (currIdx > 0) {
-        const aDist = Math.abs(parentCat.subTopics.indexOf(a) - currIdx);
-        const bDist = Math.abs(parentCat.subTopics.indexOf(b) - currIdx);
-        return aDist - bDist;
-      }
-      return 0;
-    });
-}
-
-const allTags = getAllTags();
-const relatedTagsMap = new Map<string, TagHubItem>();
-
-// 1. Sibling series from the same parent category FIRST (e.g. Naruto, Bleach, One Piece)
-for (const sib of siblingSubTopics) {
-  if (!relatedTagsMap.has(sib.slug) && !GENERIC_FILTER_TAGS.has(sib.slug)) {
-    const liveCount = getWallpapersByTag(sib.slug).length;
-    relatedTagsMap.set(sib.slug, {
-      name: sib.name,
-      slug: sib.slug,
-      count: liveCount > 0 ? liveCount : parseInt(String(sib.count || '').replace(/[^0-9]/g, '')) || 24,
-    });
-  }
-  if (relatedTagsMap.size >= 16) break;
-}
-
-// 2. Co-occurring non-generic tags SECOND
-for (const cSlug of coOccurringSlugs) {
-  if (GENERIC_FILTER_TAGS.has(cSlug)) continue;
-  const found = allTags.find(t => t.slug === cSlug);
-  if (found && !relatedTagsMap.has(found.slug) && !GENERIC_FILTER_TAGS.has(found.slug)) {
-    relatedTagsMap.set(found.slug, found);
-  }
-  if (relatedTagsMap.size >= 18) break;
-}
-
-// 3. Fallback to non-generic catalog tags
-if (relatedTagsMap.size < 8) {
-  for (const t of allTags) {
-    if (t.slug !== tag.slug && !relatedTagsMap.has(t.slug) && !GENERIC_FILTER_TAGS.has(t.slug)) {
-      relatedTagsMap.set(t.slug, t);
-    }
-    if (relatedTagsMap.size >= 18) break;
-  }
-}
-
-const relatedTags = Array.from(relatedTagsMap.values()).slice(0, 18);
+const relatedTagsWithThumbs = (tagEntry?.relatedTags || [])
+  .filter(r => !isSourceNameTag(r.slug))
+  .slice(0, 18)
+  .map(r => ({
+    ...r,
+    thumb: r.thumb || wallpapersList[0]?.sourceCdn || 'https://wallpapercat.com/w/full/f/9/6/1302353-3840x2160-desktop-4k-anime-background-image.jpg',
+  }));
 
 const heroImage = wallpapersList[0]?.sourceCdn || '/images/hero-astronaut-master.png';
 const pageTitle = `${tagInfo.name} Wallpapers (4K UHD Free Download)`;
 const metaDescription = `Download ultra-high definition 4K ${tagInfo.name} wallpapers for Windows 11, Mac, iPhone, Android, and dual-monitor battlestations. Curated ultra-resolution collection, 100% free with no watermark.`;
 
-const relatedTagsWithThumbs = relatedTags.map((rTag, i) => ({
-  ...rTag,
-  thumb: getTagThumbnail(rTag.slug, parentCategory, i)
-}));
+// relatedTagsWithThumbs resolved from precomputed shard above
 
 const discoverMoreSubEntities = relatedTagsWithThumbs.slice(0, 4);
 const categorySiblingLinks = relatedTagsWithThumbs.slice(4, 12);
@@ -279,7 +150,7 @@ const exactCategoryDupe = CATEGORIES.find((c) => c.slug !== 'all' && c.slug === 
 const tagCanonicalUrl = exactCategoryDupe
   ? `https://www.walpix.site/category/${exactCategoryDupe.slug}`
   : `https://www.walpix.site/tag/${tagInfo.slug}`;
-const tagIsIndexable = !exactCategoryDupe && isTagHubIndexable(tagInfo.slug, directMatches.length);
+const tagIsIndexable = !exactCategoryDupe && Boolean(tagEntry?.isIndexable) && directCount >= 15;
 const tagRobots = tagIsIndexable
   ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
   : 'noindex, follow';
@@ -321,7 +192,7 @@ const tagRobots = tagIsIndexable
           {parentCat && (
             <>
               <span>/</span>
-              <a href={`/category/${parentCat.slug || parentCat.id}`} class="hover:text-white transition-colors">
+              <a href={`/category/${parentCat.slug}`} class="hover:text-white transition-colors">
                 {parentCat.name}
               </a>
             </>

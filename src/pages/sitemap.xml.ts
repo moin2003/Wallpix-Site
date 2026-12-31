@@ -1,9 +1,9 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
 import { getAllMergedBlogPosts } from '../utils/blogStore';
-import { wallpapers, resolveCategorySlug, CATALOG_LASTMOD } from '../data/wallpapers';
+import { SITEMAP_CATEGORY_BUCKETS, CATALOG_LASTMOD } from '../data/constants';
 
-const LEGAL_LASTMOD = '2026-12-24';
+const LEGAL_LASTMOD = '2026-12-27';
 
 export const GET: APIRoute = async ({ locals }) => {
   const siteUrl = 'https://www.walpix.site';
@@ -13,10 +13,6 @@ export const GET: APIRoute = async ({ locals }) => {
     return d > max ? d : max;
   }, LEGAL_LASTMOD);
 
-  const categoryBuckets = Array.from(
-    new Set(wallpapers.map((wp) => resolveCategorySlug(wp.category)))
-  ).sort();
-
   const sitemaps = [
     { loc: '/sitemap-main.xml', lastmod: latestBlogDate },
     { loc: '/sitemap-categories.xml', lastmod: CATALOG_LASTMOD },
@@ -24,7 +20,7 @@ export const GET: APIRoute = async ({ locals }) => {
     { loc: '/sitemap-tags.xml', lastmod: CATALOG_LASTMOD },
     { loc: '/sitemap-images.xml', lastmod: CATALOG_LASTMOD },
     { loc: '/sitemap-wallpapers-priority.xml', lastmod: CATALOG_LASTMOD },
-    ...categoryBuckets.map((cat) => ({
+    ...SITEMAP_CATEGORY_BUCKETS.map((cat) => ({
       loc: `/sitemap-wallpapers-${cat}.xml`,
       lastmod: CATALOG_LASTMOD,
     })),

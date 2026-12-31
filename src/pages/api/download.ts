@@ -1,15 +1,7 @@
 import type { APIRoute } from 'astro';
-import { wallpapers } from '../../data/wallpapers';
 import { recordWallpaperDownload } from '../../utils/downloadStore';
 
 export const prerender = false;
-
-const urlToSlugMap = new Map<string, string>();
-for (const w of wallpapers) {
-  if (w.sourceCdn && w.slug) {
-    urlToSlugMap.set(w.sourceCdn.trim(), w.slug);
-  }
-}
 
 export const GET: APIRoute = async ({ request, locals }) => {
   const urlObj = new URL(request.url);
@@ -40,10 +32,9 @@ export const GET: APIRoute = async ({ request, locals }) => {
       return new Response(`Upstream fetch failed: ${upstreamRes.statusText}`, { status: 502 });
     }
 
-    // Record real server-side download count (non-blocking; never fails download)
-    const slugToTrack = requestedSlug || urlToSlugMap.get(targetUrl.trim()) || '';
-    if (slugToTrack) {
-      const trackPromise = recordWallpaperDownload(slugToTrack, locals).catch(() => {});
+    // Record real server-side download count using ?slug= (non-blocking; never fails download)
+    if (requestedSlug) {
+      const trackPromise = recordWallpaperDownload(requestedSlug, locals).catch(() => {});
       const ctx = (locals as any)?.runtime?.ctx;
       if (ctx && typeof ctx.waitUntil === 'function') {
         ctx.waitUntil(trackPromise);

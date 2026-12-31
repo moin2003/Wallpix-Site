@@ -4,6 +4,7 @@ dist/
 .vercel/
 .wrangler/
 node_modules/
+public/data/idx/
 
 # Agent skills, rules & workspace configs
 .agent/

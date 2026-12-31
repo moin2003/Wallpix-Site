@@ -1,6 +1,6 @@
 export const prerender = false;
 import type { APIRoute } from 'astro';
-import { getWallpaperBySlug } from '../../../data/wallpapers';
+import { loadWallpaperEntry } from '../../../utils/assetLoader';
 import { getRuntimeEnv } from '../../../utils/blogStore';
 import { getAllDownloadStats } from '../../../utils/downloadStore';
 
@@ -45,17 +45,20 @@ export const GET: APIRoute = async ({ request, url, locals }) => {
   const format = (url.searchParams.get('format') || 'json').toLowerCase();
 
   const { totalDownloads, rows } = await getAllDownloadStats(locals);
-  const enriched = rows.slice(0, limit).map((r) => {
-    const wp = getWallpaperBySlug(r.slug);
-    return {
-      slug: r.slug,
-      title: wp?.title || r.slug,
-      category: wp?.category || '',
-      resolution: wp?.resolution || '',
-      downloads: r.count,
-      url: `https://www.walpix.site/wallpapers/${r.slug}`,
-    };
-  });
+  const enriched = await Promise.all(
+    rows.slice(0, limit).map(async (r) => {
+      const entry = await loadWallpaperEntry(r.slug, locals);
+      const wp = entry?.w;
+      return {
+        slug: r.slug,
+        title: wp?.title || r.slug,
+        category: wp?.category || '',
+        resolution: wp?.resolution || '',
+        downloads: r.count,
+        url: `https://www.walpix.site/wallpapers/${r.slug}`,
+      };
+    })
+  );
 
   if (format === 'csv') {
     const lines = [

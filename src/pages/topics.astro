@@ -1,4 +1,5 @@
 ---
+export const prerender = true;
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -26,6 +27,7 @@ const desktopResolutions = [...(ultraHdGroup?.items || []), ...(widescreenGroup?
 const appleResolutions = appleGroup?.items || [];
 const androidResolutions = androidGroup?.items || [];
 ---
+export const prerender = true;
 
 <Layout
   title="Wallpaper Topics & Screen Resolutions (4K, 8K, iPhone, PC) | WALPIX 4K"

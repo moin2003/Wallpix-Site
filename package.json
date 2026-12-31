@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node --max-old-space-size=8192 ./node_modules/astro/astro.js dev --host",
     "start": "node --max-old-space-size=8192 ./node_modules/astro/astro.js dev --host",
+    "prebuild": "node scripts/build-indexes.mjs",
     "build": "node --max-old-space-size=8192 ./node_modules/astro/astro.js build",
     "postbuild": "node scripts/ensure-vc-runtime.mjs",
     "preview": "node --max-old-space-size=8192 ./node_modules/astro/astro.js preview",
